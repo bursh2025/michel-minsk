@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { path } from '../site';
+---
+<Base title="Страница не найдена · Michel" description="Страница не найдена." noindex>
+  <main class="wrap missing" id="main">
+    <a class="wordmark" href={path()}>Michel</a>
+    <h1>Страница не найдена</h1>
+    <a class="button" href={path()}>На главную <span aria-hidden="true">↗</span></a>
+  </main>
+</Base>

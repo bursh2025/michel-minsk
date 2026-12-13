@@ -1,0 +1,83 @@
+---
+const inputs = [
+  { key: 'days', label: 'Дней в периоде', value: 30, min: 1, max: 366, step: 1 },
+  { key: 'guests', label: 'Гостей в день', value: 60, min: 0, max: 10000, step: 1 },
+  { key: 'check', label: 'Средний чек на гостя, BYN', value: 45, min: 0, max: 10000, step: 0.01 },
+  { key: 'traffic', label: 'Изменение числа гостей, %', value: 10, min: -100, max: 1000, step: 0.1 },
+  { key: 'ticket', label: 'Изменение среднего чека, %', value: 5, min: -100, max: 1000, step: 0.1 },
+];
+---
+<div class="revenue" data-revenue aria-describedby="revenue-model">
+  <p id="revenue-model">Выручка = дни × гости в день × средний чек. Значения условные. Расчёт показывает продажи до вычета расходов. Введённые числа остаются в текущей вкладке.</p>
+  <div class="calc-controls" hidden>
+    <div class="presets" role="group" aria-label="Готовые сценарии">
+      <button type="button" class="button button-outline" data-preset="0,0">Без роста</button>
+      <button type="button" class="button button-outline" data-preset="10,5" aria-pressed="true">Умеренный</button>
+      <button type="button" class="button button-outline" data-preset="20,10">Рост спроса</button>
+    </div>
+    <div class="inputs">
+      {inputs.map(({ key, label, value, min, max, step }) => (
+        <label for={`calc-${key}`}>
+          <span>{label}</span>
+          <input id={`calc-${key}`} type="number" {value} {min} {max} {step} required />
+        </label>
+      ))}
+    </div>
+  </div>
+  <p data-print-inputs class="print-only">30 дней · 60 гостей в день · чек 45 BYN · сценарий +10% гостей и +5% к чеку.</p>
+  <noscript><p>Для интерактивного расчёта включите JavaScript. Пример за 30 дней при 60 гостях в день, чеке 45 BYN и росте на 10% и 5%.</p></noscript>
+  <p data-error class="calc-error" role="alert" hidden>Заполните все поля и проверьте допустимый диапазон и точность чисел.</p>
+  <dl class="results" aria-live="polite">
+    <div><dt>Базовая выручка</dt><dd data-base>81 000 BYN</dd></div>
+    <div><dt>Выручка по сценарию</dt><dd data-scenario>93 555 BYN</dd></div>
+    <div><dt>Разница</dt><dd data-delta>+12 555 BYN (+15,5%)</dd></div>
+  </dl>
+</div>
+<script>
+  const calculator = document.querySelector<HTMLElement>('[data-revenue]')!;
+  const fields = [...calculator.querySelectorAll('input')];
+  const presets = [...calculator.querySelectorAll<HTMLButtonElement>('[data-preset]')];
+  const baseOutput = calculator.querySelector('[data-base]')!;
+  const scenarioOutput = calculator.querySelector('[data-scenario]')!;
+  const deltaOutput = calculator.querySelector('[data-delta]')!;
+  const error = calculator.querySelector<HTMLElement>('[data-error]')!;
+  const printInputs = calculator.querySelector('[data-print-inputs]')!;
+  const currency = new Intl.NumberFormat('ru-BY', { style: 'currency', currency: 'BYN', currencyDisplay: 'code', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const signedCurrency = new Intl.NumberFormat('ru-BY', { style: 'currency', currency: 'BYN', currencyDisplay: 'code', signDisplay: 'exceptZero', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat('ru-BY', { style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2 });
+
+  function update() {
+    const [days, guests, check, traffic, ticket] = fields.map((field) => field.valueAsNumber);
+    const valid = fields.every((field) => field.validity.valid);
+    error.hidden = valid;
+    for (const button of presets) {
+      button.setAttribute('aria-pressed', String(valid && button.dataset.preset === `${traffic},${ticket}`));
+    }
+
+    if (!valid) {
+      baseOutput.textContent = scenarioOutput.textContent = deltaOutput.textContent = '—';
+      printInputs.textContent = 'Проверьте исходные значения для расчёта.';
+      return;
+    }
+
+    const base = days * guests * check;
+    const scenario = base * (1 + traffic / 100) * (1 + ticket / 100);
+    const difference = scenario - base;
+    baseOutput.textContent = currency.format(base);
+    scenarioOutput.textContent = currency.format(scenario);
+    deltaOutput.textContent = signedCurrency.format(difference) + (base ? ` (${percent.format(difference / base)})` : '');
+    printInputs.textContent = `${days} дн. · ${guests} гостей в день · чек ${currency.format(check)} · сценарий ${percent.format(traffic / 100)} гостей и ${percent.format(ticket / 100)} к чеку.`;
+  }
+
+  for (const button of presets) {
+    button.addEventListener('click', () => {
+      const [traffic, ticket] = button.dataset.preset!.split(',');
+      fields[3].value = traffic;
+      fields[4].value = ticket;
+      update();
+    });
+  }
+  calculator.addEventListener('input', update);
+  calculator.querySelector<HTMLElement>('.calc-controls')!.hidden = false;
+  update();
+</script>

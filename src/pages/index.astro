@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/hero.webp';
+import about from '../assets/about.webp';
+import morning from '../assets/morning.webp';
+import benedict from '../assets/benedict.webp';
+import dessert from '../assets/dessert.webp';
+import evening from '../assets/evening.webp';
+import area from '../assets/area.webp';
+import { cafe, links, path } from '../site';
+import { menu } from '../menu';
+import '../styles/guest.css';
+
+const telephone = `tel:${cafe.telephone}`;
+const featured = [
+  { item: menu[0].items[0], image: morning, alt: 'Золотистые сырники с ягодным соусом и чашка кофе' },
+  { item: menu[0].items[1], image: benedict, alt: 'Яйца бенедикт с креветками' },
+  { item: menu[2].items[0], image: dessert, alt: 'Кусочек чизкейка и эспрессо' },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: 'Michel',
+  alternateName: 'Кафе Мишель',
+  url: new URL(path(), Astro.site).href,
+  telephone: cafe.telephone,
+  servesCuisine: 'Европейская кухня',
+  acceptsReservations: true,
+  hasMenu: new URL(path('#menu'), Astro.site).href,
+  hasMap: links.yandex,
+  sameAs: [links.official, links.yandex, links.instagram, links.relax],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: cafe.address,
+    addressLocality: cafe.city,
+    addressCountry: 'BY',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: cafe.latitude,
+    longitude: cafe.longitude,
+  },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '09:00',
+    closes: '23:00',
+  }],
+};
+---
+<Base
+  title="Кафе Michel в Минске · Меню и бронь столика"
+  description="Кафе Michel на ул. Карла Маркса, 9 в Минске. Европейская кухня, завтраки и десерты. Ежедневно с 09:00 до 23:00. Бронь до 22:30 по телефону +375 44 726-11-11."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark guest-wordmark" href={path()} aria-label="Michel, главная">MICHEL <em>café</em></a>
+      <nav aria-label="Основная навигация">
+        <a href="#menu">Меню</a>
+        <a href="#about">О кафе</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <a class="button button-ghost header-book" href="#booking">Забронировать <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero photo-cover" aria-labelledby="hero-title">
+      <figure class="image-frame cover-image">
+        <Image src={hero} alt="Уличный столик с завтраком и кофе в лучах солнца" widths={[460, 750, 1050, 1440]} sizes="100vw" format="webp" quality={82} priority />
+        <figcaption>Фотоиллюстрация</figcaption>
+      </figure>
+      <div class="wrap hero-copy">
+        <h1 id="hero-title">MICHEL <em>кафе в центре Минска</em></h1>
+        <div class="actions">
+          <a class="button button-green" href="#menu">Смотреть меню <span aria-hidden="true">↓</span></a>
+          <a class="button button-ghost" href="#booking">Забронировать <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap details-strip">
+      <a href="#contacts">Карла Маркса, 9</a>
+      <p>Ежедневно <span>{cafe.hours}</span></p>
+    </div>
+
+    <section class="wrap about" id="about" aria-labelledby="about-title">
+      <figure class="image-frame about-photo">
+        <Image src={about} alt="Залитый светом столик у окна и зелёный диван" widths={[460, 640, 960]} sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1440px) 52vw, 730px" format="webp" quality={79} />
+        <figcaption>Фотоиллюстрация</figcaption>
+      </figure>
+      <div class="about-copy">
+        <h2 id="about-title"><em>О кафе</em></h2>
+        <p>Завтраки, кофе и ужины на Карла Маркса. В Michel готовят блюда европейской кухни, а за работой поваров можно наблюдать из зала.</p>
+      </div>
+    </section>
+
+    <section class="menu-section wrap" id="menu" aria-labelledby="menu-title">
+      <header class="section-intro">
+        <h2 id="menu-title"><em>Меню</em></h2>
+        <p>Завтраки, основные блюда и десерты.</p>
+      </header>
+      <div class="dish-grid">
+        {featured.map(({ item, image, alt }) => (
+          <article>
+            <figure class="image-frame dish-photo">
+              <Image src={image} {alt} widths={[360, 560, 840]} sizes="(max-width: 480px) calc(100vw - 32px), (max-width: 1440px) 29vw, 414px" format="webp" quality={79} />
+              <figcaption>Фотоиллюстрация</figcaption>
+            </figure>
+            <div class="dish-line"><h3>{item.name}</h3><span class="price">{item.price} <small>BYN</small></span></div>
+            <p class="fine-print">{item.weight} г</p>
+          </article>
+        ))}
+      </div>
+      <details class="menu-more">
+        <summary class="button"><span>Больше блюд</span><span class="disclosure" aria-hidden="true"></span></summary>
+        <div class="menu-content">
+          <div class="menu-list">
+            {menu.map((group) => (
+              <div>
+                <h3>{group.name}</h3>
+                <ul role="list">
+                  {group.items.map((dish) => (
+                    <li>
+                      <div><strong>{dish.name}</strong><small>{dish.weight} г</small></div>
+                      <span class="price">{dish.price} <small>BYN</small></span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+      <p class="fine-print menu-source">Ориентиры по <a href={links.menuSource}>меню доставки</a>. Цены в зале и наличие блюд уточняйте в кафе.</p>
+      <a class="text-link" href={links.yandexMenu}>Меню на Яндекс Картах <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="booking photo-cover" id="booking" aria-labelledby="booking-title">
+      <figure class="image-frame cover-image">
+        <Image src={evening} alt="Стол на двоих со свечой и бокалами" widths={[480, 750, 1050, 1440]} sizes="100vw" format="webp" quality={80} />
+        <figcaption>Фотоиллюстрация</figcaption>
+      </figure>
+      <div class="wrap booking-copy">
+        <h2 id="booking-title"><em>Забронировать стол</em></h2>
+        <a class="booking-number" href={telephone}>{cafe.phone}</a>
+        <p>Бронь ежедневно с 09:00 до {cafe.lastBooking}</p>
+        <a class="button button-ghost" href={telephone}>Позвонить <span aria-hidden="true">↗</span></a>
+        <p class="fine-print">Если планы изменились, сообщите нам по этому же номеру.</p>
+      </div>
+    </section>
+
+    <section class="wrap contacts" id="contacts" aria-labelledby="contacts-title">
+      <figure class="image-frame contacts-map">
+        <Image src={area} alt="Участок центра Минска с отметкой Michel на улице Карла Маркса" widths={[440, 720, 900]} sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1440px) 45vw, 630px" format="webp" quality={82} />
+        <figcaption><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></figcaption>
+      </figure>
+      <div class="contacts-right">
+        <div>
+          <h2 id="contacts-title"><em>Как нас найти</em></h2>
+          <address>Минск, {cafe.address}</address>
+        </div>
+        <dl>
+          <div><dt>Часы работы</dt><dd>Ежедневно {cafe.hours}</dd></div>
+          <div><dt>Телефон кафе</dt><dd><a href={telephone}>{cafe.phone}</a></dd></div>
+        </dl>
+        <div class="actions">
+          <a class="button button-outline" href={links.yandexRoute}>Маршрут в Яндексе <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href={links.googleRoute}>Google Maps <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark guest-wordmark" href={path()} aria-label="Michel, главная">MICHEL <em>café</em></a>
+      <p>Концепт сайта кафе Michel</p>
+      <nav aria-label="Michel на других площадках">
+        <a href={links.official}>Страница UHG <span aria-hidden="true">↗</span></a>
+        <a href={links.instagram}>Instagram <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+</Base>
