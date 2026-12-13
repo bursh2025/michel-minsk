@@ -1,0 +1,20 @@
+---
+import { path } from '../site';
+
+interface Props {
+  menuPage?: boolean;
+}
+
+const { menuPage = false } = Astro.props;
+---
+<header class:list={['site-header', { 'site-header-static': menuPage }]}>
+  <div class="wrap header-inner">
+    <a class="wordmark guest-wordmark" href={path()} aria-label="Michel, главная">MICHEL <em>café</em></a>
+    <nav aria-label="Основная навигация">
+      <a href={path('menu/')} aria-current={menuPage ? 'page' : undefined}>Меню</a>
+      <a href={path('#about')}>О кафе</a>
+      <a href={path('#contacts')}>Контакты</a>
+    </nav>
+    <a class="button button-ghost header-book" href={path('#booking')}>Забронировать <span aria-hidden="true">↗</span></a>
+  </div>
+</header>

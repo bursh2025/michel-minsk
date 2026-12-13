@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import GuestHeader from '../../components/GuestHeader.astro';
+import GuestFooter from '../../components/GuestFooter.astro';
+import { menu, menuPhoto } from '../../menu';
+import { cafe, links, path } from '../../site';
+import '../../styles/guest.css';
+import '../../styles/menu.css';
+
+const menuDate = '2026-12-13';
+const menuUrl = new URL(path('menu/'), Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Menu',
+  name: 'Меню кафе Michel',
+  url: menuUrl,
+  inLanguage: 'ru',
+  hasMenuSection: menu.map(group => ({
+    '@type': 'MenuSection',
+    name: group.name,
+    hasMenuItem: group.items.map(item => ({
+      '@type': 'MenuItem',
+      name: item.name,
+      description: item.description,
+      offers: { '@type': 'Offer', price: item.price, priceCurrency: 'BYN' },
+      nutrition: item.weight ? { '@type': 'NutritionInformation', servingSize: `${item.weight} г` } : undefined,
+    })),
+  })),
+};
+---
+<Base
+  title="Меню кафе Michel в Минске · Блюда и цены"
+  description="Меню кафе Michel на Карла Маркса, 9 в Минске. Закуски, салаты, рыба, мясо, супы и десерты с фото, ценами и весом порций."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <GuestHeader menuPage />
+
+  <main class="wrap full-menu" id="main">
+    <header class="menu-heading">
+      <p class="eyebrow">{cafe.city} · Карла Маркса, 9</p>
+      <h1>Меню <em>Michel</em></h1>
+      <p>Позиции из карточки кафе на <time datetime={menuDate}>13 декабря 2026 года</time>. Яндекс отмечает, что меню давно не обновлялось. Наличие и цены в зале уточняйте в кафе.</p>
+      <a class="text-link" href={links.yandexMenu}>Карточка меню на Яндекс Картах <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <div class="catalog">
+      <nav class="categories" aria-label="Разделы меню">
+        <ul role="list">
+          {menu.map(group => <li><a href={`#${group.slug}`}>{group.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="menu-groups">
+        {menu.map(group => (
+          <section class="menu-group" id={group.slug} aria-labelledby={`${group.slug}-title`}>
+            <h2 id={`${group.slug}-title`}>{group.name}</h2>
+            <ul class="dish-catalog" role="list">
+              {group.items.map(item => {
+                const photo = menuPhoto(item);
+                return (
+                  <li class:list={['catalog-item', { 'catalog-item-photo': photo }]} id={`dish-${item.id}`}>
+                    <div class="catalog-dish">
+                      <h3>{item.name}</h3>
+                      <p class="catalog-description">{item.description}</p>
+                      <p class="catalog-facts">
+                        <strong>{item.price} <small>BYN</small></strong>
+                        <span>{item.weight ? `${item.weight} г` : 'Вес не указан'}</span>
+                      </p>
+                    </div>
+                    {photo && (
+                      <a class="catalog-photo" href={photo.src} aria-label={`Увеличить фото: ${item.name}`}>
+                        <Image src={photo} alt={item.name} widths={[240, 360, 540]} sizes="(max-width: 520px) 25vw, 155px" format="webp" quality={82} />
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        <p class="fine-print photo-provenance">Фотографии блюд из карточки Michel. У снимков обработан фон.</p>
+        <aside class="menu-booking">
+          <p>Уточнить наличие или забронировать столик</p>
+          <a class="button" href={`tel:${cafe.telephone}`}>{cafe.phone} <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <GuestFooter />
+</Base>

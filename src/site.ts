@@ -10,7 +10,8 @@ export const links = {
   telegram: 'https://t.me/michelcafeminsk',
   relax: 'https://michel.relax.by/',
   guru: 'https://restaurantguru.com/Michel-Minsk',
-  menuSource: 'https://eda7.ru/minsk/rest/michel/',
+  buildingPhoto: 'https://commons.wikimedia.org/wiki/File:Мінск._Карла_Маркса_ў_сакавіку_2019_(06).jpg',
+  buildingPhotoLicense: 'https://creativecommons.org/licenses/by-sa/3.0/',
 };
 
 export const cafe = {
