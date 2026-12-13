@@ -1,0 +1,80 @@
+---
+import { links } from '../site';
+import { reviews, feed, google, strengths, risks, ratings } from '../audit';
+const mentions = [
+  ['Завтрак',59,'20 + 9 + 14 + 16'],['Кофе',26,'13 + 5 + 2 + 6'],['Сырники',13,'6 + 1 + 3 + 3'],['Ужин',11,'4 + 4 + 0 + 3'],['Обед',5,'1 + 2 + 2 + 0'],
+] as const;
+---
+<section id="reviews">
+  <p class="eyebrow">01 / Репутация</p>
+  <h2>О чём пишут гости</h2>
+  <div class="ratings grid3">
+    {ratings.map(([name,score,count,url,caption])=><article>
+      <h3>{name}</h3><strong>{score}<small> / 5</small></strong><p>{count}</p><a href={url}>{caption} ↗</a>
+    </article>)}
+  </div>
+  <p class="note">В срезе Яндекса за 12 декабря было 1 164 оценки и 486 отзывов. На следующий день в выдаче больше на одну оценку и один текст. Разные площадки считают их по-разному.</p>
+  <div class="split">
+    <figure class="bars">
+      <h3>Темы в 200 отзывах Яндекса</h3>
+      <p class="note">Число текстов · шкала до 60 · справа разбивка по страницам</p>
+      {mentions.map(([name,total,parts])=>
+        <div class="bar"><span>{name}</span><div><i style={'width:'+total/60*100+'%'}></i></div><b>{total}</b><small>{parts}</small></div>
+      )}
+    </figure>
+    <div class="prose">
+      <h3>Завтраки заметны и за пределами первой страницы</h3>
+      <p>На страницах 2–4 завтрак упомянут в 39 из 150 текстов, ужин в семи. Стоит проверить спрос утром и отдельно узнать, почему гости выбирают вечер.</p>
+      <p><b>145 из 200</b> текстов показывают кнопку ответа организации. Проверить сроки и содержательность вручную. Наличие кнопки не подтверждает решение проблемы.</p>
+    </div>
+  </div>
+  <aside class="notice"><b>7 из первых 50 текстов</b> содержат явную жалобу на ожидание меню или еды. Ручная разметка по датам в выдаче — 11 сентября, 15 августа, 12 января, 09.09.2025, 8 марта, 26 мая и 03.07.2025. Для остальных 150 такой подсчёт не проводился.</aside>
+  <p class="note">Срез 13.12.2026 в порядке по умолчанию. По 50 разных текстов на страницах Яндекса { [1,2,3,4].map(n=><a href={links.reviews+(n===1?'':'?page='+n)}> №{n} </a>)} за разные годы. Подстроки «завтрак», «кофе», «сырник», «ужин», «обед» считались без учёта регистра по одному разу за текст. Темы пересекаются. Выборка не случайная, доли продаж и визитов по ней неизвестны.</p>
+</section>
+{reviews.map(({label,risk,praise},i)=><section class="review-section" id={i?'google':'yandex'}>
+  <p class="eyebrow">{i?'03':'02'} / 10 отзывов · {label}</p>
+  <h2>{i?'Google':'Яндекс Карты'}</h2>
+  <p>{i
+    ? <>В <a href={google}>публичной версии Google Карт</a> лента не открылась. Ниже только записи с пометкой Google на <a href={feed}>Restaurant Guru</a>. Относительные даты оставлены как в источнике на момент просмотра.</>
+    : <>Пять критических и пять положительных примеров с наиболее свежими видимыми датами в доступной подборке. В критику включены оценки 1–2 или явные жалобы без видимого балла. <a href={links.reviews}>Яндекс</a> показал порядок по умолчанию. Год не добавлен, если он скрыт. При совпадении дат взяты разные ситуации.</>}</p>
+  <div class="controls filters" hidden>
+    {['Все 10','Критика · 5','Похвала · 5'].map((title,j)=><button type="button" aria-pressed={j===0} data-filter={j}>{title}</button>)}
+  </div>
+  {[risk,praise].map((group,j)=><div class:list={['review-group',j?'good':'bad']}>
+    <h3>{j?'За что благодарят':'Что не устроило'}</h3>
+    {group.map(([date,stars,observation,action,source])=>
+      <article class="voice">
+        <div><a href={source}>{date} ↗</a>
+          {stars ? <a class="stars" href={i?source:feed} aria-label={'Оценка в Restaurant Guru '+stars+' из 5'}>{stars} ★</a> : <small>Без видимой оценки</small>}
+        </div><p>{observation}</p><p><span class="mobile-label">Действие · </span>{action}</p>
+      </article>
+    )}
+  </div>)}
+  <p class="note">{i
+    ? <>¹ В поиске была доступна версия англоязычной <a href={links.guru}>карточки</a> с оценками отдельных аспектов ужина. Общий балл скрыт. Звёзды остальных записей проверены по шкале агрегатора. Из-за меняющейся подборки запись может переместиться или исчезнуть.</>
+    : <>По ссылке даты открывается страница Яндекса. Звёзды приведены только при совпадении текста с <a href={feed}>публичной копией с оценкой</a>. Даты и порядок страниц меняются.</>} На обеих картах сортировка от новых к старым не подтверждена. Полнота не гарантирована. Пересказ отражает мнение автора, к каждому примеру предложено действие.</p>
+</section>)}
+<section id="diagnosis">
+  <p class="eyebrow">04 / Выводы для зала и кухни</p>
+  <h2>Что исправить и что сохранить</h2>
+  <aside class="notice critical"><b>До платного привлечения</b> проверить сообщения об условиях в зале и реакцию смены. В Яндексе есть записи от <a href={links.reviews+'?page=2'}>15 января</a> и <a href={links.reviews+'?page=3'}>14.10.2025</a>, в <a href="#google">Google</a> — о визите 22.11.2025. Это непроверенные сообщения. Управляющему в течение 48 часов сверить журнал, осмотр и действия подрядчика, назначить ответственного и проверить устранение замечаний.</aside>
+  <div class="split findings">
+    {[risks,strengths].map((list,i)=><div class={i?'good':'bad'}><h3>{i?'Пять сильных сторон':'Пять уязвимых мест'}</h3>
+      {list.map(([name,proof,action,source],n)=><article>
+        <h4>0{n+1} · {name}</h4>
+        <p>{proof} <a href={source} aria-label={'Источник — '+name}>Источник</a></p>
+        <p>{action}</p>
+      </article>)}
+    </div>)}
+  </div>
+</section>
+<script>
+  document.querySelectorAll('.review-section').forEach(section=>{
+    section.querySelector<HTMLElement>('.filters')!.hidden=false;
+    const buttons=section.querySelectorAll('button');
+    buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+      buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+      section.querySelectorAll('.review-group').forEach((el,j)=>el.classList.toggle('filtered',!!i && i!==j+1));
+    }));
+  });
+</script>

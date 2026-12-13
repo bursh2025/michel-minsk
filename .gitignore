@@ -4,3 +4,4 @@ dist/
 .env*
 *.log
 /docs/orientir-glavnoy.png
+/outputs/

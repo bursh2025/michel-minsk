@@ -1,0 +1,104 @@
+---
+import { links } from '../site';
+import { mon } from '../audit';
+import { rivals, visitors } from '../strategy';
+import area from '../assets/area.webp';
+import breakfast from '../assets/guests/breakfast.webp';
+import lunch from '../assets/guests/lunch.webp';
+import visitorsImage from '../assets/guests/visitors.webp';
+import dinner from '../assets/guests/dinner.webp';
+import { dishById, menuPhoto } from '../menu';
+
+const photos=[breakfast,lunch,visitorsImage,dinner];
+const comparison=[['Michel',20,13,1,7],['Paragraph',3,37,0,7],['Coffee Embassy',23,33,0,10],['Mon Nom',15,8,7,21]];
+const profiles=["https://yandex.by/maps/org/michel/115601659483/reviews/","https://yandex.by/maps/org/paragraph/118243866214/reviews/","https://yandex.by/maps/org/coffee_embassy/20921301472/reviews/","https://yandex.by/maps/org/mon_nom/211689753991/reviews/"];
+---
+<section id="place">
+  <p class="eyebrow">05 / Локация</p>
+  <h2>Последние метры до двери</h2>
+  <div class="split map-block">
+    <figure>
+      <img src={area.src} width={area.width} height={area.height} alt="Застройка и улицы вокруг Michel. Маркер у дома 9 на Карла Маркса." loading="lazy"/>
+      <figcaption class="note"><a href={links.yandexRoute}>Маршрут к Michel ↗</a> · Подложка © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, 01.06.2026</figcaption>
+    </figure>
+    <div class="prose">
+      <h3>Карла Маркса, 9 · первый этаж</h3>
+      <p>Поток нужно довести до конкретного входа. В том же доме уже есть кофейня. Первое испытание для нового гостя — узнать фасад и понять, можно ли успеть поесть.</p>
+      <dl class="distances">
+        <div><dt>Остановка «Володарского»</dt><dd>227 м</dd></div>
+        <div><dt>Метро «Площадь Ленина»</dt><dd>530 м</dd></div>
+      </dl>
+      <p class="note">Расстояния по <a href={links.yandex}>Яндекс Картам</a>. Карточка указывает недоступный для коляски вход. Пройти маршрут и проверить ступени, альтернативный вход и парковку до публикации обещаний.</p>
+    </div>
+  </div>
+  <div class="grid3 streams">
+    <article><h3>Утром</h3><p>Проверить путь от <a href="https://yandex.by/maps/org/minsk/1297875013/">гостиницы «Минск»</a> и метро. Для стойки отеля подготовить фото двери и время начала завтраков.</p></article>
+    <article><h3>Днём</h3><p>Разделить прогулки от <a href="https://yandex.by/maps/org/stolitsa/1206735164/">ТЦ «Столица»</a> и короткие перерывы сотрудников соседних зданий. Спросить о доступном времени.</p></article>
+    <article><h3>Вечером</h3><p>Сопоставить график <a href="https://yandex.by/maps/org/natsionalnyi_olimpiiskyi_stadion_dynamo/1289072121/">стадиона «Динамо»</a> и бронь до мероприятий. Учитывать перекрытия и рост нагрузки за час до начала.</p></article>
+  </div>
+  <aside class="notice"><b>Полевой замер</b> · Две недели по вторникам, четвергам, субботам и воскресеньям. Считать по 15 минут от 09:00, 13:00, 16:00 и 19:00. На одной стороне улицы фиксировать прохожих в обе стороны, входы именно в Michel, отказы и погоду. Доля входов = входы / прохожие за тот же интервал. Не снимать людей и не умножать 15 минут на весь день.</aside>
+  <p class="note">32 сопоставимых окна на старте. Отель, торговый центр и стадион — возможные источники гостей. Фактических маршрутов и счётчика пешеходов нет.</p>
+</section>
+<section id="competitors">
+  <p class="eyebrow">06 / Конкуренты на одной улице</p>
+  <h2>Что выбирают по соседству</h2>
+  <div class="list rivals">
+    {rivals.map(([name,addr,offer,response,url,other,otherUrl])=><article>
+      <div><h3><a href={url}>{name}</a></h3><small>{addr}</small></div>
+      <p>{offer} {other&&<a href={otherUrl}>{other} ↗</a>}</p><p>{response}</p>
+    </article>)}
+  </div>
+  <h3>Как гости описывают четыре заведения</h3>
+  <p class="note">Число текстов с упоминанием темы из 50 в каждой строке. Нажмите на название, чтобы открыть отзывы.</p>
+  <table class="comparison">
+    <thead><tr><th>Заведение</th>{['Завтрак','Кофе','Конструктор','Интерьер'].map(t=><th>{t}</th>)}</tr></thead>
+    <tbody>{comparison.map(([name,...nums],i)=><tr>
+      <th scope="row"><a href={profiles[i]}>{name}</a></th>
+      {nums.map((n,j)=><td data-label={['Завтрак','Кофе','Конструктор','Интерьер'][j]}><span style={'--part:'+Number(n)*2+'%'}>{n}</span></td>)}
+    </tr>)}</tbody>
+  </table>
+  <p class="note">Первые 50 уникальных текстов каждой карточки Яндекса по умолчанию, 13.12.2026. По подстроке без регистра один раз за текст, «кофе» включает «кофейня». Учитываются похвала и критика. Строка Michel входит в срез из 200. Вывод о популярности по городу делать нельзя.</p>
+  <aside class="notice">У Coffee Embassy завтрак упомянут даже чаще. В <a href={profiles[2]}>отзыве 11 мая</a> описан кофе с десертом за 13,90 BYN, текущая цена не подтверждена. Michel стоит сразу показывать состав, выход и цену полного завтрака, чтобы гость мог сравнить порции.</aside>
+</section>
+<section id="monnom">
+  <p class="eyebrow">07 / Отдельный пример · Стахановская, 2</p>
+  <h2>Mon Nom и завтрак по выбору</h2>
+  <p>У бистро <a href={mon}>Mon Nom</a> можно отметить карандашом несколько небольших позиций. В обзорах встречаются хлеб с маслом, лосось, авокадо и сырники. В <a href="https://yandex.by/maps/discovery/podborka_eda_oformlenie-menyu_minsk-157/">подборке Яндекса</a> есть также овощи, бифштекс и десерт. Список категорий и обязательный минимум на сегодня требуют подтверждения.</p>
+  <div class="price-history">
+    {[
+      ['16.08.2023','3 за 15 · 5 за 20','В старом отзыве. Именно здесь три позиции выходили по 5 BYN.',mon+'?page=11'],
+      ['16.08.2025','3 за 18 · 5 за 30','По словам гостя, маленькие порции удобны для лёгкого перекуса.',mon+'?page=10'],
+      ['18.07.2026','13–22 BYN','Citymix описывает 3 или 5 позиций, более двадцати на выбор.','https://citymix.by/minsk/article/934'],
+      ['Обзор поездки','3 за 18 · 5 за 29','Howtrip описывает свыше 30 вариантов и кофе за 7–9 BYN.','https://howtrip.ru/ceny-v-minske-belarus/'],
+      ['18.10.2026','5 + раф за 47','Гость сообщил о полной посадке в 10 утра и брони через Instagram.',mon],
+    ].map(([date,price,meaning,url])=><article><a href={url}>{date} ↗</a><b>{price}</b><p>{meaning}</p></article>)}
+  </div>
+  <p class="note">Цены в BYN. Сообщения относятся к разным периодам. В последнем чеке есть напиток. Действующий прайс «по 5 от трёх» не подтверждён. В <a href={mon}>отзывах</a> хвалят разнообразие, но упоминают очередь, долгое ожидание и небольшие порции.</p>
+  <div class="split mon-test">
+    <div class="prose"><h3>В Michel уже пробовали</h3>
+      <p><a href={links.reviews}>7 и 30 августа 2025</a> гости отмечали возможность собрать завтрак. В одном отзыве хвалят выбор, в другом критикуют нарезку и объём овощей. Есть и <a href={links.reviews+'?page=2'}>упоминание 16 мая</a>.</p>
+      <p>Сначала проверить действующий бланк. Если конструктор сохранился, рядом дать три готовых сочетания — лёгкое, сытное и сладкое. На одной карточке показать фото, граммы, итог и стоимость добавок. Подтвердить состав с шефом.</p>
+    </div>
+    <div class="prose"><h3>Сколько можно потратить</h3>
+      <p>При условной целевой марже 60% на все переменные расходы сета за 15 остаётся 6 BYN, за 18 — 7,20. При затратах 9 минимальная цена для той же маржи — 22,50. Формула цены = затраты / (1 − маржа).</p>
+      <p>Сравнить одинаковые будни с привычным листом и листом с подсказками. Считать время выбора, ошибки, списания и вклад на занятое место в час. Прекратить при росте задержек или падении вклада.</p>
+    </div>
+  </div>
+  <div class="dish-line">
+    {[18,13,9].map(n=>{const dish=dishById(n);return <div><img src={menuPhoto(dish)!.src} width="118" height="100" loading="lazy" alt=""/><span>{dish.name}<b>{dish.weight} г · {dish.price} BYN</b></span></div>})}
+  </div>
+  <p class="note"><a href="../menu/">Три полные порции Michel</a> приведены для масштаба. Их нельзя приравнивать к элементам сета или делить цену без новых техкарт.</p>
+</section>
+<section id="people">
+  <p class="eyebrow">08 / Аудитория</p>
+  <h2>Четыре повода прийти</h2>
+  <p>Отзывы показывают ситуации посещения. Возраст, профессия и доля каждого сегмента неизвестны. Все четыре иллюстрации сгенерированы для этих гипотез. Люди и окружение вымышлены.</p>
+  <div class="portraits">
+    {visitors.map(([name,time,signal,offer,metric,source],i)=><article>
+      <img src={photos[i].src} width="660" height="440" alt={name} loading="lazy"/>
+      <div><small>{time}</small><h3>{name}</h3>
+      <p>{signal} <a href={source}>Отзывы</a></p><p>{offer}</p><p><b>Проверить</b> · {metric}</p></div>
+    </article>)}
+  </div>
+  <p class="note">Одну неделю задавать один добровольный вопрос о поводе визита при расчёте. Фиксировать только число ответов по группе, включая «другое» и отказ. Не определять возраст по внешности.</p>
+</section>
