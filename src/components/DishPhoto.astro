@@ -16,7 +16,7 @@ const sizes = hero ? '(max-width: 700px) 118vw, (max-width: 1600px) 69vw, 1100px
 {photo && (
   <span class="dish-photo" data-photo={item.id}>
     <Image src={photo} alt={item.name} priority={priority}
-      widths={hero ? [480, 720, 960, 1280] : [320, 460, 640, 860]}
+      widths={hero ? [480, 720, 960, 1280] : [320, 460, 640, 860, photo.width]}
       sizes={sizes} format="webp" quality={hero ? 90 : 85} />
   </span>
 )}

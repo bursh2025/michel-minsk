@@ -37,30 +37,11 @@ body { --ink: #153a2b; --forest: #153c2c; --gold: #a38b57; color: var(--ink); }
 .text-link { display: inline-flex; align-items: center; gap: .65rem; font-size: .97rem; }
 h2 { font: 575 clamp(3rem, 6vw, 5.75rem)/.97 var(--serif); letter-spacing: -.052em; }
 h2 em { font-weight: 470; }
-.dish-photo { display: block; position: relative; width: 100%; filter: drop-shadow(2px 9px 7px #35281024); }
+.dish-photo { display: block; position: relative; width: 98%; filter: drop-shadow(1px 8px 7px #35281020); }
 .dish-photo img { width: 100%; height: auto; }
-.dish-photo[data-photo="18"] { width: 125%; }
-.dish-photo[data-photo="13"], .dish-photo[data-photo="1"] { width: 78%; }
-.dish-photo[data-photo="9"] { width: 85%; left: -3.4%; }
-.dish-photo[data-photo="9"] img { clip-path: circle(44.5% at 54% 50%); }
-.dish-photo[data-photo="1"] img { clip-path: circle(46% at 50% 50%); }
-.dish-photo[data-photo="3"] img { clip-path: circle(42% at 44% 49%); }
-.dish-photo[data-photo="4"] img { clip-path: circle(44% at 54% 49%); }
-.dish-photo[data-photo="8"] img { clip-path: circle(39% at 44% 49%); }
-.dish-photo[data-photo="12"] img { clip-path: circle(40% at 59% 51%); }
-.dish-photo:is([data-photo="3"],[data-photo="4"],[data-photo="8"],[data-photo="12"]) { width: 90%; }
-.dish-photo[data-photo="5"] img { clip-path: ellipse(46% 37% at 52% 54%); }
-.dish-photo[data-photo="2"] img { clip-path: ellipse(49.8% 30% at 50% 60%); }
-.dish-photo[data-photo="7"] img { clip-path: ellipse(49.5% 38% at 50% 61%); }
-.dish-photo[data-photo="10"] img { clip-path: ellipse(49.8% 41% at 50% 54%); }
-.dish-photo[data-photo="11"] img { clip-path: ellipse(47% 29% at 50% 60%); }
-.dish-photo[data-photo="14"] img { clip-path: ellipse(48% 42% at 50% 50%); }
-.dish-photo[data-photo="6"] img { clip-path: ellipse(47.5% 27% at 50% 53%); }
-.dish-photo[data-photo="15"] img { clip-path: ellipse(45% 32.5% at 47% 54%); }
-.dish-photo[data-photo="16"] img { clip-path: ellipse(49% 35% at 50% 65%); }
-.dish-photo:is([data-photo="2"],[data-photo="7"],[data-photo="11"]) { top: -13%; }
-.dish-photo[data-photo="16"] { top: -18%; }
-.dish-photo:is([data-photo="5"],[data-photo="6"],[data-photo="10"],[data-photo="15"]) { top: -5%; }
+.dish-photo[data-photo="18"] { width: 121%; }
+.dish-photo:is([data-photo="1"], [data-photo="9"], [data-photo="12"], [data-photo="13"]) { width: 80%; }
+.dish-photo:is([data-photo="3"], [data-photo="4"], [data-photo="5"], [data-photo="10"]) { width: 86%; }
 .booking { background: var(--forest); color: var(--paper); }
 .booking-copy {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
