@@ -1,6 +1,6 @@
 import type { ImageMetadata } from 'astro';
 
-type MenuItem = {
+export type MenuItem = {
   id: number;
   name: string;
   price: number;
@@ -93,4 +93,17 @@ const photos = import.meta.glob<ImageMetadata>('./assets/menu/*.webp', { eager: 
 
 export function menuPhoto(item: MenuItem): ImageMetadata | undefined {
   return photos[`./assets/menu/${String(item.id).padStart(2, '0')}.webp`];
+}
+
+// Keep the nine original sections for structured data and old hash links.
+export const dishes = menu.flatMap(group => group.items.map(item => ({
+  ...item,
+  section: group.slug,
+  category: ['toast', 'vitello'].includes(group.slug) ? 'starters' : group.slug,
+})));
+
+export function dishById(id: number) {
+  const dish = dishes.find(item => item.id === id);
+  if (!dish) throw new Error(`Missing menu item ${id}`);
+  return dish;
 }

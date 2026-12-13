@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { menuPhoto, type MenuItem } from '../menu';
+
+interface Props {
+  item: MenuItem;
+  priority?: boolean;
+  hero?: boolean;
+}
+
+const { item, hero, priority } = Astro.props;
+const photo = menuPhoto(item);
+const sizes = hero ? '(max-width: 700px) 118vw, (max-width: 1600px) 69vw, 1100px'
+  : '(max-width: 560px) 94vw, (max-width: 850px) 48vw, 430px';
+---
+{photo && (
+  <span class="dish-photo" data-photo={item.id}>
+    <Image src={photo} alt={item.name} priority={priority}
+      widths={hero ? [480, 720, 960, 1280] : [320, 460, 640, 860]}
+      sizes={sizes} format="webp" quality={hero ? 90 : 85} />
+  </span>
+)}

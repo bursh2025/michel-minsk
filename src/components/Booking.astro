@@ -1,0 +1,12 @@
+---
+import { cafe } from '../site';
+---
+<section class="booking" id="booking" aria-labelledby="booking-title">
+  <div class="wrap booking-copy">
+    <div>
+      <h2 id="booking-title">Бронирование</h2>
+      <p>Принимаем звонки ежедневно с 09:00 до {cafe.lastBooking}</p>
+    </div>
+    <a class="button" href={`tel:${cafe.telephone}`}>{cafe.phone} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

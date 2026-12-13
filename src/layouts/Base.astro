@@ -21,6 +21,7 @@ const socialImage = new URL(path('images/michel-preview.jpg'), Astro.site);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f1e7" />
+    {!noindex && <style is:inline media="screen and (prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>}
     <link rel="icon" href={path('icon.png')} type="image/png" />
     <title>{title}</title>
     <meta name="description" content={description} />

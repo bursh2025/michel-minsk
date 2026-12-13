@@ -7,14 +7,19 @@ interface Props {
 
 const { menuPage = false } = Astro.props;
 ---
-<header class:list={['site-header', { 'site-header-static': menuPage }]}>
+<header class="site-header">
   <div class="wrap header-inner">
-    <a class="wordmark guest-wordmark" href={path()} aria-label="Michel, главная">MICHEL <em>café</em></a>
+    <a class="wordmark guest-wordmark" href={path()} aria-label="Michel, главная">MICHEL</a>
     <nav aria-label="Основная навигация">
+      <a href={path()} aria-current={!menuPage ? 'page' : undefined}>Главная</a>
       <a href={path('menu/')} aria-current={menuPage ? 'page' : undefined}>Меню</a>
-      <a href={path('#about')}>О кафе</a>
+      <a href="#booking">Бронь<span> столика</span></a>
       <a href={path('#contacts')}>Контакты</a>
     </nav>
-    <a class="button button-ghost header-book" href={path('#booking')}>Забронировать <span aria-hidden="true">↗</span></a>
+    <a class="location" href={path('#contacts')}>
+      <svg aria-hidden="true" width="17" height="19" viewBox="0 0 18 21" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M16 8C16 13 9 20 9 20S2 13 2 8a7 7 0 1114 0Z"/><circle cx="9" cy="8" r="2.5"/>
+      </svg>Минск
+    </a>
   </div>
 </header>
