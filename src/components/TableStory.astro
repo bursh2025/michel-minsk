@@ -2,6 +2,7 @@
 import { cafe, path } from '../site';
 import { dishById } from '../menu';
 import DishPhoto from './DishPhoto.astro';
+import textures from '../assets/toast-layers.webp';
 import '../styles/story.css';
 
 const toast = dishById(18);
@@ -25,7 +26,10 @@ const selection = [dishById(13), toast, dishById(9)];
             </svg>
           </div>
           <a class="flying-plate" href={path('menu/#dish-18')} aria-label="Авокадо-тост в меню">
-            <DishPhoto item={toast} hero priority />
+            <span class="porcelain">
+              <DishPhoto item={toast} hero priority />
+            </span>
+            <span class="toast-stack" data-textures={textures.src} aria-hidden="true" hidden></span>
           </a>
         </div>
         <div class="hero-options">
@@ -41,22 +45,19 @@ const selection = [dishById(13), toast, dishById(9)];
       </section>
 
       <section class="spotlight" aria-labelledby="toast-title">
-        <h2 id="toast-title"><span>Авокадо-</span><em>тост</em></h2>
-        <div class="focus-plate">
-          <div class="note note-left">
-            <span>Мультизлаковый<br/> хлеб</span>
-            <svg viewBox="0 0 220 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M220 0 L95 98 H0" pathLength="1"/>
-            </svg>
-          </div>
-          <div class="note note-right">
-            <span>Дроблёные<br/> фисташки</span>
-            <svg viewBox="0 0 220 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 100 L125 2 H220" pathLength="1"/>
-            </svg>
-          </div>
+        <div class="focus-copy">
+          <h2 id="toast-title"><span>Авокадо-</span><em>тост</em></h2>
+          <a class="focus-link" href={path('menu/#dish-18')}>{toast.weight} г <i></i> {toast.price} BYN <span aria-hidden="true">↗</span></a>
         </div>
-        <a class="focus-link" href={path('menu/#dish-18')}>{toast.weight} г <i></i> {toast.price} BYN <span aria-hidden="true">↗</span></a>
+        <div class="focus-plate" aria-hidden="true"></div>
+        {['Фисташки', 'Авокадо', 'Хумус', 'Хлеб'].map((ingredient, i) => (
+          <div class="note">
+            <svg viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 24 L28 2 H120" pathLength="1" />
+            </svg>
+            <span>{i === 0 && <small>Дроблёные </small>}{i === 3 && <small>Мультизлаковый </small>}<b>{ingredient}</b></span>
+          </div>
+        ))}
       </section>
 
       <section class="selection" aria-labelledby="selection-title" id="menu">

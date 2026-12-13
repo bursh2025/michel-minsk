@@ -1,4 +1,6 @@
 // Frame positions follow native scroll. No timer, wheel handler or video download.
+import { createToast, ease } from './toast';
+
 const story = document.querySelector<HTMLElement>('[data-story]')!;
 const element = (selector: string) => story.querySelector<HTMLElement>(selector)!;
 const stage = element('.stage');
@@ -24,12 +26,9 @@ const captions = Array.from(selection.querySelectorAll<HTMLElement>('.feature-in
 const buttons = Array.from(story.querySelectorAll<HTMLButtonElement>('[data-chapter]'));
 const advance = element('.advance');
 const motion = matchMedia('screen and (prefers-reduced-motion: no-preference) and (min-height: 600px)');
+const toast = createToast(element('.toast-stack'), () => { previous = -1; paint(); });
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
-function ease(t: number, start: number, end: number) {
-  const x = clamp((t - start) / (end - start));
-  return x * x * (3 - 2 * x);
-}
 
 function center(node: HTMLElement) {
   const { x, y, width, height } = node.getBoundingClientRect();
@@ -50,7 +49,11 @@ function measure() {
   const start = scrollY + story.getBoundingClientRect().top;
   const travel = story.offsetHeight - stage.offsetHeight;
   const vertical = matchMedia('(max-width: 700px)').matches;
-  return { origin, closeup, target, mid, controls, serving, radius, start, travel, vertical, diameter: iris.offsetWidth };
+  const portrait = matchMedia('(max-aspect-ratio: 6/5), (max-width: 700px)').matches;
+  const rows = portrait ? [.216, .334, .454, .572] : [.092, .232, .378, .525];
+  notes.forEach(({note}, i) => { note.style.top = `${rows[i] * 100}%`; });
+  return { origin, closeup, target, mid, controls, serving, radius, start, travel, vertical, rows,
+    diameter: iris.offsetWidth, height: spotlight.offsetHeight };
 }
 
 let boxes: ReturnType<typeof measure> | undefined;
@@ -67,9 +70,13 @@ function paint() {
   frame = 0;
   if (!boxes) return;
   const { origin, closeup, target, mid, controls, serving, radius, start, travel, vertical, diameter } = boxes;
-  const t = clamp((scrollY - start) / travel);
-  if (t === previous) return;
-  previous = t;
+  const position = clamp((scrollY - start) / travel);
+  if (position === previous) return;
+  previous = position;
+  // Give the centre scene half the scroll distance for the lift, hang and landing.
+  const t = position < .25 ? position * 1.704 : position > .76
+    ? lerp(.565, 1, (position - .76) / .24)
+    : lerp(.426, .565, (position - .25) / .51);
   const enter = ease(t, 0, .426);
   const leave = ease(t, .565, .971);
   const heroExit = ease(t, .015, .212);
@@ -81,14 +88,18 @@ function paint() {
 
   // The hero, the ingredient close-up and the middle menu item share a single moving photograph.
   const x = point(origin.x, closeup.x, target.x) - origin.x;
-  const y = point(origin.y, closeup.y, target.y) - origin.y;
+  const drop = toast.drop(position);
+  const offset = (closeup.y - mid.y) * drop;
+  const y = point(origin.y, mid.y + offset, target.y) - origin.y;
   const zoom = point(origin.width, closeup.width, target.width) / origin.width;
   const scale = zoom * (1 + arc * (vertical ? .08 : .26) + depth * .08);
   const roll = -8 * arc + 6 * depth;
   const lift = y - (vertical ? 16 : 43) * (arc + depth);
   plate.style.transform = `translate3d(${x}px,${lift}px,0) rotate(${roll}deg) scale(${scale})`;
-  orbit.style.opacity = String((.78 - .24 * enter) * (1 - ease(t, .568, .754)));
-  orbit.style.transform = `translate(-50%, -50%) translate3d(${x}px,${lift}px,0) rotate(${-18 + enter * 34 + leave * 46}deg) scale(${scale * (1 + enter * .064)})`;
+  toast.draw(position, origin.width, scale, boxes.height, offset, boxes.rows);
+  orbit.style.opacity = String((.78 - .24 * enter - .2 * drop) * (1 - ease(t, .568, .754)));
+  orbit.style.transform = `translate(-50%, -50%) translate3d(${x}px,${lift}px,0) rotate(${-18 + enter * 34 + leave * 46 - drop * 16}deg)
+    scale(${scale * (1 + enter * .064 - .1 * drop)}) scaleY(${1 - .27 * drop})`;
 
   // Open the green field from the plate's centre and let it follow the return arc.
   const irisX = (origin.x + x - mid.x) * (1 - open);
@@ -106,13 +117,13 @@ function paint() {
   show(price, onStage, 0, 30 * (1 - onStage));
 
   notes.forEach(({note, path, label}, i) => {
-    const offset = i * .034;
-    const draw = ease(t, .34 + offset, .456 + offset) - ease(t, .56 + offset, .637 + offset);
+    const delay = i * .017;
+    const draw = ease(position, .365 + delay, .435 + delay) - ease(position, .595 - delay, .656 - delay);
     note.style.setProperty('--pin', String(clamp(draw * 4)));
     path.style.strokeDashoffset = String(1 - draw);
     const opacity = clamp((draw - .56) / .44);
-    show(label, opacity, (i ? 12 : -12) * (1 - opacity));
-    note.style.visibility = draw > 0 ? 'visible' : 'hidden';
+    show(label, opacity, 12 * (1 - opacity));
+    note.style.visibility = draw > 0 && drop > 0 ? 'visible' : 'hidden';
   });
 
   // Fan the side plates out from behind the toast, with shorter vertical arcs on phones.
@@ -159,12 +170,15 @@ function resize() {
   story.classList.toggle('is-story', enabled);
   if (!enabled) {
     boxes = undefined;
-    for (const node of story.querySelectorAll('[inert], [style]')) {
+    toast.draw(0, 0, 1, 0, 0, []);
+    for (const node of story.querySelectorAll('[inert], [style]:not(.flying-plate, .flying-plate *)')) {
       node.removeAttribute('inert');
       node.removeAttribute('style');
     }
+    plate.style.transform = '';
     return;
   }
+  toast.load();
   boxes = measure();
   previous = -1;
   paint();
