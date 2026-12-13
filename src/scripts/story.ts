@@ -40,7 +40,7 @@ function measure() {
   const closeup = center(element('.focus-plate'));
   const target = center(element('.destination'));
   const mid = center(stage);
-  const controls = [...story.querySelectorAll<HTMLElement>('.header-inner a, .director > *')].map(node => {
+  const controls = [...story.querySelectorAll<HTMLElement>('.story-nav a, .director > *')].map(node => {
     const { x, y } = center(node);
     return { node, x: x - mid.x, y: y - mid.y };
   });
@@ -56,6 +56,8 @@ function measure() {
     diameter: iris.offsetWidth, height: spotlight.offsetHeight };
 }
 
+const mobile = matchMedia('(max-width: 700px)');
+let finished = false;
 let boxes: ReturnType<typeof measure> | undefined;
 let previous = -1;
 let chapter = 0;
@@ -70,7 +72,15 @@ function paint() {
   frame = 0;
   if (!boxes) return;
   const { origin, closeup, target, mid, controls, serving, radius, start, travel, vertical, diameter } = boxes;
-  const position = clamp((scrollY - start) / travel);
+  // Once the three dishes are in place, remove the spent scroll distance on phones.
+  // Keep the stage at the exact same viewport offset, including a fast swipe past it.
+  if (vertical && !finished && travel > 0 && scrollY >= start + travel - 1) {
+    const top = Math.max(start, scrollY - travel);
+    finished = true;
+    story.classList.add('finished');
+    window.scrollTo({top, behavior: 'instant'});
+  }
+  const position = vertical && finished ? 1 : clamp((scrollY - start) / Math.max(1, travel));
   if (position === previous) return;
   previous = position;
   // Give the centre scene half the scroll distance for the lift, hang and landing.
@@ -167,6 +177,7 @@ function goTo(index: number) {
 
 function resize() {
   const enabled = motion.matches;
+  story.classList.toggle('finished', enabled && mobile.matches && finished);
   story.classList.toggle('is-story', enabled);
   if (!enabled) {
     boxes = undefined;
@@ -178,7 +189,7 @@ function resize() {
     plate.style.transform = '';
     return;
   }
-  toast.load();
+  if (story.getBoundingClientRect().top < innerHeight * 1.7) toast.load();
   boxes = measure();
   previous = -1;
   paint();
@@ -189,6 +200,10 @@ advance.addEventListener('click', () => goTo(chapter + 1));
 window.addEventListener('scroll', () => {
   if (boxes && !frame) frame = requestAnimationFrame(paint);
 }, { passive: true });
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting && motion.matches) toast.load();
+}, {rootMargin:'60% 0px'}).observe(story);
+mobile.addEventListener('change', resize);
 motion.addEventListener('change', resize);
 new ResizeObserver(resize).observe(stage);
 window.addEventListener('pageshow', resize);

@@ -89,3 +89,10 @@ h2 em { font-weight: 470; }
   .footer-inner nav { gap: .95rem; }
   .footer-inner nav a { font-size: .77rem; }
 }
+
+@media (max-width: 415px) {
+  .header-inner { gap: .38rem; }
+  .header-inner nav { gap: 2.85vw; }
+  .header-inner nav a { font-size: min(.8rem, 3.28vw); }
+  .header-inner .guest-wordmark { font-size: 5.55vw; }
+}

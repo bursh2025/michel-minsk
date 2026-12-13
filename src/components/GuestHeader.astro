@@ -13,6 +13,7 @@ const { menuPage = false } = Astro.props;
     <nav aria-label="Основная навигация">
       <a href={path()} aria-current={!menuPage ? 'page' : undefined}>Главная</a>
       <a href={path('menu/')} aria-current={menuPage ? 'page' : undefined}>Меню</a>
+      <a href={path('#about')}>Интерьер</a>
       <a href="#booking">Бронь<span> столика</span></a>
       <a href={path('#contacts')}>Контакты</a>
     </nav>

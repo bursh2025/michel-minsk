@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import hall from '../assets/space/hall.webp';
+import GuestHeader from './GuestHeader.astro';
+import { cafe, path } from '../site';
+import '../styles/atmosphere.css';
+---
+<section class="welcome" id="home" aria-labelledby="cafe-title">
+  <div class="screen" aria-hidden="true">
+    <Image src={hall} alt="" widths={[640, 960, 1280, 1536]} sizes="(max-aspect-ratio: 3/2) 150svh, 100vw" format="webp" priority quality={81} />
+    <video muted playsinline loop preload="none" data-wide={path('film/michel.mp4')} data-tall={path('film/vertical.mp4')}></video>
+  </div>
+  <GuestHeader />
+  <div class="welcome-copy wrap">
+    <div class="ornament" aria-hidden="true">✦</div>
+    <h1 id="cafe-title">MICHEL<span>Кафе в Минске</span></h1>
+    <div class="actions">
+      <a class="button button-cream" href="#booking">Забронировать стол</a>
+      <a class="button" href={path('menu/')}>Смотреть меню</a>
+    </div>
+  </div>
+  <div class="welcome-foot wrap">
+    <a class="hours" href="#contacts">{cafe.address}<span>Ежедневно {cafe.hours}</span></a>
+    <a class="descend" href="#toast" aria-label="К авокадо-тосту">
+      <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M12 2V27M3 18L12 27L21 18" />
+      </svg><span>Листайте</span>
+    </a>
+    <button class="film-toggle" hidden aria-label="Включить видео">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M5 3h3v14H5zM12 3h3v14h-3z"/><path class="play" d="M5 3L17 10L5 17Z"/>
+      </svg>
+    </button>
+  </div>
+</section>
+<script>
+  import '../scripts/welcome';
+</script>

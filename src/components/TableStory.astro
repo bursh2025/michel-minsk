@@ -1,5 +1,5 @@
 ---
-import { cafe, path } from '../site';
+import { path } from '../site';
 import { dishById } from '../menu';
 import DishPhoto from './DishPhoto.astro';
 import textures from '../assets/toast-layers.webp';
@@ -8,14 +8,18 @@ import '../styles/story.css';
 const toast = dishById(18);
 const selection = [dishById(13), toast, dishById(9)];
 ---
-<div class="story" data-story>
+<div class="story" data-story id="toast">
   <div class="stage">
     <div class="iris" aria-hidden="true"></div>
-    <slot />
+    <nav class="story-nav wrap" aria-label="Разделы кафе">
+      <a href="#home" class="guest-wordmark">MICHEL</a>
+      <a href="#about">Интерьер</a>
+      <a href="#booking">Бронь столика</a>
+    </nav>
     <div class="canvas wrap">
       <section class="hero" aria-labelledby="hero-title">
         <div class="headline">
-          <h1 id="hero-title">MICHEL<span>Кафе в Минске</span></h1>
+          <h2 id="hero-title">Авокадо-<em>тост</em><span>{toast.weight} г · {toast.price} BYN</span></h2>
         </div>
         <div class="origin">
           <div class="orbit" aria-hidden="true">
@@ -27,19 +31,15 @@ const selection = [dishById(13), toast, dishById(9)];
           </div>
           <a class="flying-plate" href={path('menu/#dish-18')} aria-label="Авокадо-тост в меню">
             <span class="porcelain">
-              <DishPhoto item={toast} hero priority />
+              <DishPhoto item={toast} hero />
             </span>
             <span class="toast-stack" data-textures={textures.src} aria-hidden="true" hidden></span>
           </a>
         </div>
         <div class="hero-options">
           <div class="actions">
-            <a class="button" href="#booking">Забронировать стол</a>
+            <a class="button" href={path('menu/#dish-18')}>Состав блюда</a>
             <a class="button button-outline" href={path('menu/')}>Смотреть меню</a>
-          </div>
-          <div class="visit-info">
-            <p>Ежедневно <strong>{cafe.hours}</strong></p>
-            <a href="#contacts">Минск, <strong>{cafe.address}</strong></a>
           </div>
         </div>
       </section>
@@ -92,7 +92,7 @@ const selection = [dishById(13), toast, dishById(9)];
         </svg><span>Листайте</span>
       </button>
       <div class="chapters" role="group" aria-label="Перейти к сцене">
-        {['Michel', 'Авокадо-тост', 'В меню'].map((name, i) => (
+        {['Авокадо-тост', 'Ингредиенты', 'В меню'].map((name, i) => (
           <button type="button" aria-label={name} data-chapter={i}>0{i + 1}</button>
         ))}
       </div>

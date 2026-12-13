@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { links } from '../site';
+import hall from '../assets/space/hall.webp';
+import arches from '../assets/space/arches.webp';
+import coffee from '../assets/space/coffee.webp';
+import kitchen from '../assets/space/kitchen.webp';
+import mirrors from '../assets/space/mirrors.webp';
+import table from '../assets/space/table.webp';
+import entrance from '../assets/space/entrance.webp';
+import terrace from '../assets/space/terrace.webp';
+
+const scenes = [
+  [arches, 'За аркой', 'Терракотовая скамья и небольшие столики у кирпичной стены'],
+  [coffee, 'У окна', 'Кофе на столе у высокого окна с видом на тротуар'],
+  [hall, 'Главный зал', 'Длинный стол под подвесными светильниками напротив кухни'],
+  [kitchen, 'Открытая кухня', 'Вид с места у стойки на работу повара'],
+  [mirrors, 'Вечерний свет', 'Отражения светильников в фигурных зеркалах'],
+  [table, 'Общий стол', 'Деревянная столешница с вазой для цветов и мандаринами'],
+  [terrace, 'Летом на террасе', 'Столики под маркизой на улице Карла Маркса'],
+  [entrance, 'Вход с Карла Маркса', 'Ступени и стеклянные двери под вывеской Michel'],
+] as const;
+---
+<section class="space wrap" id="about" aria-labelledby="space-heading">
+  <div class="space-heading">
+    <h2 id="space-heading">В гостях у <em>Michel</em></h2>
+    <div class="space-nav" hidden>
+      <span class="space-count" aria-live="polite">01 / 08</span>
+      <button type="button" aria-label="Предыдущий вид" data-step="-1">←</button>
+      <button type="button" aria-label="Следующий вид" data-step="1">→</button>
+    </div>
+  </div>
+  <p class="space-intro">За общим столом видно, как готовят на открытой кухне. Для разговора за кофе можно выбрать место у окна или за аркой.</p>
+  <div class="scenes" tabindex="0" role="group" aria-label="Галерея кафе, листайте по горизонтали">
+    {scenes.map(([src, title, alt], i) => (
+      <a class="scene" href={src.src} aria-label={'Увеличить вид «' + title + '»'}>
+        <figure>
+          <Image src={src} alt={alt} widths={[440, 720, 1040, 1536]} sizes="(max-width: 700px) 85vw, (max-width: 1350px) 58vw, 780px" format="webp" quality={82}/>
+          <figcaption><small>0{i+1}</small>{title}</figcaption>
+        </figure>
+      </a>
+    ))}
+  </div>
+  <div class="space-source">
+    <p>Интерьер и фасад в галерее и ролике — визуализации по фотографиям Michel. Детали обстановки могут отличаться.</p>
+    <a class="text-link" href={links.yandex + 'gallery/'}>Фото гостей <span aria-hidden="true">↗</span></a>
+  </div>
+  <dialog class="lightbox" aria-labelledby="view-title">
+    <button class="dismiss" aria-label="Закрыть" type="button">×</button>
+    <div class="big-view"></div>
+    <div class="light-controls">
+      <button type="button" aria-label="Предыдущий вид" data-step="-1">←</button>
+      <span id="view-title" aria-live="polite"></span>
+      <button type="button" aria-label="Следующий вид" data-step="1">→</button>
+    </div>
+    <small>Визуализация по фото кафе</small>
+  </dialog>
+</section>
+<script>
+  import '../scripts/space';
+</script>
