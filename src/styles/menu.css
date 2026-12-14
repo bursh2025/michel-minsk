@@ -86,7 +86,10 @@ html:has(.viewer[open]) { overflow: hidden; overscroll-behavior: none; }
   padding: clamp(1.7rem, 4vw, 4rem); border: 0; width: min(94vw, 74rem); max-height: 92svh;
   color: var(--ink); background: var(--paper); overflow: auto; overscroll-behavior: contain;
 }
-.viewer::backdrop { background: #071911a8; backdrop-filter: blur(4px); }
+.viewer::backdrop { background: #071911bd; }
+@media (max-width: 850px) {
+  .viewer::backdrop { backdrop-filter: blur(4px); }
+}
 .viewer-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 5%; align-items: center; }
 .viewer-image { display: flex; align-items: center; justify-content: center; height: min(41vw, 60svh); }
 .viewer-image .dish-photo { max-width: 63svh; height: 100%; flex-shrink: 0; }

@@ -1,7 +1,6 @@
 const categories = document.querySelector<HTMLElement>('.categories')!;
 const filters = [...categories.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
 const picker = categories.querySelector('select')!;
-categories.classList.add('has-picker');
 const cards = [...document.querySelectorAll<HTMLElement>('.catalog-item')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 850px)');
@@ -65,7 +64,18 @@ function render() {
   const image = media.querySelector('img');
   if (image && photo) {
     image.loading = 'eager';
-    image.sizes = '(max-width: 850px) 100vw, 600px';
+    const preview = photo.querySelector('img')!;
+    if (preview.complete && preview.naturalWidth) {
+      image.removeAttribute('srcset');
+      image.src = preview.currentSrc;
+      const larger = new Image();
+      larger.sizes = '(max-width: 850px) 100vw, 600px';
+      larger.srcset = preview.srcset;
+      larger.src = preview.src;
+      larger.decode().then(() => {
+        if (image.isConnected) image.src = larger.currentSrc;
+      }).catch(() => { /* The catalog preview remains visible. */ });
+    } else image.sizes = '(max-width: 850px) 100vw, 600px';
     image.alt = '';
     original.href = photo.href;
   }
@@ -105,7 +115,6 @@ function dismiss() {
 }
 
 if (enhanced) {
-  document.querySelector('.dish-catalog')!.classList.add('interactive');
   for (const card of cards) {
     const photo = card.querySelector<HTMLAnchorElement>('.catalog-photo');
     if (photo) {

@@ -53,6 +53,7 @@ const schema = {
         <p>Наличие блюд и цены<br /> уточняйте в кафе.</p>
       </header>
       <nav class="categories" aria-label="Разделы меню">
+        <script is:inline>document.currentScript.parentElement.classList.add('has-picker');</script>
         {filters.map(([slug, name]) => (
           <a data-filter={slug} href={`#${slug}`} aria-current={slug === 'all' ? 'true' : undefined}>{name}</a>
         ))}
@@ -67,6 +68,9 @@ const schema = {
         </label>
       </nav>
       <section id="all" aria-label="Блюда" class="dish-catalog">
+        <script is:inline>
+          if (window.HTMLDialogElement?.prototype.showModal) document.currentScript.parentElement.classList.add('interactive');
+        </script>
         {cards.map((item, index) => {
           const photo = menuPhoto(item);
           return (

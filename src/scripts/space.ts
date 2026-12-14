@@ -14,18 +14,35 @@ async function present(index: number) {
   const item = photos[opened];
   const photo = new Image();
   if (item.dataset.grade) photo.dataset.grade = item.dataset.grade;
-  photo.alt = item.querySelector('img')!.alt;
+  const preview = item.querySelector('img')!;
+  photo.alt = preview.alt;
   photo.draggable = false;
-  photo.src = item.href;
+  // Start with the decoded slide. Upgrade only if the viewer needs more pixels.
+  photo.src = preview.currentSrc || item.href;
+  async function upgrade() {
+    if (photo.src === item.href) return;
+    try {
+      await photo.decode();
+      if (request !== revision || !popup.open) return;
+      const displayWidth = Math.min(big.clientWidth, big.clientHeight * photo.naturalWidth / photo.naturalHeight);
+      if (photo.naturalWidth >= displayWidth * devicePixelRatio) return;
+      const full = new Image();
+      full.src = item.href;
+      await full.decode();
+      if (request === revision && popup.open) photo.src = full.src;
+    } catch { /* Keep the responsive preview when the original is unavailable. */ }
+  }
   if (!big.childElementCount || motion.matches) {
     big.replaceChildren(photo);
+    void upgrade();
     return;
   }
-  // Keep the existing frame on screen until the full-size image is ready.
-  await photo.decode().catch(() => { photo.src = item.querySelector('img')!.currentSrc; });
+  // A slow connection must not leave the viewer blank between frames.
+  await photo.decode().catch(() => { photo.src = item.href; });
   if (request !== revision || !popup.open) return;
   const previous = big.lastElementChild!;
   big.append(photo);
+  void upgrade();
   const shift = direction * Math.min(95, big.clientWidth * .1);
   const timing = {duration: 620, easing: ease};
   previous.animate([
