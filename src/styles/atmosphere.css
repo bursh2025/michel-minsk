@@ -131,6 +131,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .descend span { display: none; }
   .film-toggle, .space button { width: 2.75rem; height: 2.75rem; }
   .portal { --width: 86%; }
+  /* Tint the moving slides without re-filtering each large photo on swipe. */
+  .scene[data-grade] img { filter: none; }
+  .scene[data-grade]::after { background-color: #51280714; }
   .scene, .scene.portrait { flex-basis: var(--width); height: min(110vw, 65svh); }
   .scene:last-of-type img { object-position: 64% center; }
   .space-heading h2 { font-size: clamp(2.7rem, 11vw, 4.5rem); }

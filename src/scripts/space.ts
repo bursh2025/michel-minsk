@@ -100,7 +100,7 @@ for (const track of gallery.querySelectorAll<HTMLElement>('.scenes')) {
     drag = { id: e.pointerId, start: e.clientX, y: e.clientY, left: track.scrollLeft, index: nearest() };
   });
   track.addEventListener('pointermove', e => {
-    if (!drag || drag.id !== e.pointerId || !(e.buttons & 1)) return;
+    if (!drag || drag.id !== e.pointerId || (e.pointerType === 'mouse' && !(e.buttons & 1))) return;
     const dx = drag.start - e.clientX;
     if (!dragged && Math.abs(dx) < Math.max(6, Math.abs(e.clientY - drag.y))) return;
     if (!dragged) {

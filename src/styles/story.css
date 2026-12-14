@@ -64,14 +64,12 @@
 .is-story .origin { max-width: 114svh; }
 .is-story .flying-plate, .is-story .iris { will-change: transform; }
 /* Avoid rasterizing a blurred alpha mask for every frame of the rotating plate. */
-@media (min-width: 701px) {
-  .is-story .flying-plate .dish-photo { filter: none; isolation: isolate; }
-  .is-story .flying-plate .dish-photo::before {
-    content: ''; position: absolute; inset: 14% 8% 0; z-index: -1;
-    background: radial-gradient(ellipse closest-side, #32210938 70%, transparent);
-  }
-  .is-story .toast-stack > span:nth-child(-n+3) { filter: none; }
+.is-story .flying-plate .dish-photo { filter: none; isolation: isolate; }
+.is-story .flying-plate .dish-photo::before {
+  content: ''; position: absolute; inset: 14% 8% 0; z-index: -1;
+  background: radial-gradient(ellipse closest-side, #32210938 70%, transparent);
 }
+.is-story .toast-stack > span:nth-child(-n+3) { filter: none; }
 .is-story .iris {
   display: block; width: 100vmax; height: 100vmax; position: absolute; left: 50%; top: 50%; z-index: -1;
   background: radial-gradient(ellipse at 50% 48%, #315c42, #133828 33%, #0c2e23 55%);
