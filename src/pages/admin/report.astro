@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import Voice from '../../components/Voice.astro';
+import Neighbourhood from '../../components/Neighbourhood.astro';
+import Demand from '../../components/Demand.astro';
+import Growth from '../../components/Growth.astro';
+import hall from '../../assets/space/hall.webp';
+const contentsList=[
+  ['main','Решение на 90 дней'],['reviews','Темы 200 отзывов'],['yandex','Отзывы Яндекса'],['google','Отзывы Google'],['diagnosis','Сильные и слабые стороны'],['place','Расположение'],['competitors','Конкуренты'],['monnom','Mon Nom'],['people','Гости'],['market','Сезонность'],['hours','Нагрузка по часам'],['channels','Цифровые каналы'],['partners','Соседство и партнёры'],['budget','Рекламная смета'],['revenue','Калькулятор'],['plan','План и журнал смен'],
+];
+const approach=[['reviews','Отзывы'],['diagnosis','Выводы'],['place','Место'],['competitors','Конкуренты'],['people','Гости'],['market','Спрос'],['channels','Каналы'],['budget','Смета'],['revenue','Расчёт'],['plan','План']];
+import { links, path } from '../../site';
+import { dishes, menuPhoto } from '../../menu';
+import '../../styles/admin.css';
+---
+<Base title="Стратегия Michel · Минск · 13 декабря 2026" description="Что гости ценят в Michel, где возникают задержки и как проверить спрос по часам. Разбор отзывов, рынка Минска, каналов и экономики на 90 дней." noindex>
+  <div class="wrap top" id="start">
+    <a class="wordmark" href={path()}>Michel<span>.</span></a>
+    <a class="text-link" href={path('admin/')}>К сводке ↗</a>
+    <button class="button button-outline" id="print" type="button" hidden>Печать / PDF</button>
+  </div>
+  <nav aria-label="Содержание разбора">
+    <div class="wrap nav-row">
+      <a href="#start" aria-label="К началу">↑</a>
+      {approach.map(([id,text])=><a href={'#'+id}>{text}</a>)}
+      <details>
+        <summary>Все разделы</summary>
+        <div>
+          {contentsList.map(([id,title],i)=><a href={'#'+id}><span>{String(i).padStart(2,'0')}</span>{title}</a>)}
+        </div>
+      </details>
+    </div>
+  </nav>
+  <main class="wrap" id="main">
+    <header class="cover">
+      <div class="cover-art">
+        <img src={hall.src} width={hall.width} height={hall.height} alt="" fetchpriority="high"/>
+        <div>
+          <p class="eyebrow">Минск · Карла Маркса, 9 &nbsp; / &nbsp; 13.12.2026</p>
+          <h1>Стратегия <em>Michel</em></h1>
+          <p>Сначала сделать время подачи предсказуемым. Затем проверить, сколько гостей можно привлечь в свободные часы.</p>
+        </div>
+        <small>Зал · ИИ-визуализация</small>
+      </div>
+      <div class="overview">
+        <a href="#reviews"><strong>59<small> / 200</small></strong><b>В отзывах упоминают завтрак</b><span>Проверить конструктор, показать состав и итоговую цену. ↗</span></a>
+        <a href="#diagnosis"><strong>7<small> / 50</small></strong><b>Пишут о долгом ожидании</b><span>Измерить скорость, проверить жалобы и реакцию смены. ↗</span></a>
+        <a href="#budget"><strong>280<small> BYN</small></strong><b>Лимит первого цикла</b><span>Сверить карты, сайт и витрину. Проверить обед для соседей. ↗</span></a>
+      </div>
+      <p class="note">Открытый разбор. Факты из внешних источников, сервисные гипотезы и примерные бюджеты. Касса и журнал брони не подключены. Страница доступна по ссылке. Вводите только обезличенные сценарии.</p>
+      <div class="brief">
+        <p><b><a href={path('menu/')}>Меню</a></b> · {dishes.length} позиций, {dishes.filter(item=>menuPhoto(item)).length} фото. В <a href={links.reviews}>отзывах</a> хвалят сырники, омлет с креветками и пасту с тартаром. Среди этих {dishes.length} блюд их нет. Проверить фактическую карту и часы завтраков до рекламы.</p>
+        <p><b>График</b> · На <a href={path()}>сайте</a> ежедневно 09:00–23:00, приём брони до 22:30. В <a href={links.telegram}>Telegram</a> пятница и суббота до 00:00. <a href={links.official}>Страница UHG</a> при проверке не открылась. Перепроверить ссылку, карты и QR за одну смену.</p>
+      </div>
+      <div class="paper-contents"><h3>Разделы отчёта</h3>
+        {contentsList.slice(1).map(([id,title],i)=><a href={'#'+id}><span>{String(i+1).padStart(2,'0')}</span>{title}</a>)}
+      </div>
+    </header>
+    <Voice />
+    <Neighbourhood />
+    <Demand />
+    <Growth />
+  </main>
+  <footer class="wrap"><a class="wordmark" href={path()}>Michel<span>.</span></a><a href="#start">К началу ↑</a></footer>
+</Base>
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>('#print')!;
+  const contents = document.querySelector('nav details')!;
+  printButton.addEventListener('click',async ()=>{
+    const images = Array.from(document.images);
+    images.forEach(img=>img.loading='eager');
+    await Promise.race([
+      Promise.allSettled([document.fonts.ready,...images.map(img=>img.decode())]),
+      new Promise(resolve=>setTimeout(resolve,3000))
+    ]);
+    window.print();
+  });
+  printButton.hidden=false;
+  document.addEventListener('click',event=>{
+    if(event.target instanceof Element && !event.target.closest('summary')) contents.removeAttribute('open');
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && contents.hasAttribute('open')){
+      contents.removeAttribute('open');
+      contents.querySelector('summary')?.focus();
+    }
+  });
+  const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-row > a[href]:not(:first-child)'));
+  const targets=links.map(a=>document.querySelector(a.hash)!);
+  let frame=0;
+  function active(){
+    frame=0;
+    const i=targets.reduce((curr,t,n)=>t.getBoundingClientRect().top<=135?n:curr,-1);
+    links.forEach((a,j)=>j===i?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  }
+  window.addEventListener('scroll',()=>{if(!frame) frame=requestAnimationFrame(active)},{passive:true});
+  active();
+</script>

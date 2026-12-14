@@ -5,5 +5,6 @@ export default defineConfig({
   base: process.env.MICHEL_BASE ?? '/michel-minsk',
   trailingSlash: 'always',
   output: 'static',
+  devToolbar: { enabled: false },
   build: { inlineStylesheets: 'never' },
 });

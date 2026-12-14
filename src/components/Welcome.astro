@@ -13,7 +13,12 @@ import '../styles/atmosphere.css';
   <GuestHeader />
   <div class="welcome-copy wrap">
     <div class="ornament" aria-hidden="true">✦</div>
-    <h1 id="cafe-title">MICHEL<span>Кафе в Минске</span></h1>
+    <h1 id="cafe-title" aria-label="MICHEL — кафе в Минске">
+      <span class="hero-name" aria-hidden="true">{[...'MICHEL'].map((letter, i) =>
+        <span style={`--delay:${100 + i * 95}ms`}>{letter}</span>
+      )}</span>
+      <span class="hero-subtitle">Кафе в Минске</span>
+    </h1>
     <div class="actions">
       <a class="button button-cream" href="#booking">Забронировать стол</a>
       <a class="button" href={path('menu/')}>Смотреть меню</a>

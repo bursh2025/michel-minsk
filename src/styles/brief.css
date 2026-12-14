@@ -1,0 +1,41 @@
+.wrap { max-width: 1080px; }
+.bar, .ad-head, .ad-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.bar { padding-block: 1.4rem; font-size: .9rem; font-weight: 720; }
+header.bar { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; }
+footer.bar { color: var(--muted); font-weight: 550; font-size: .84rem; }
+.eyebrow { color: #84542b; }
+h1, h2, strong { font: 600 clamp(3rem, 6vw, 4.65rem)/1.07 var(--serif); letter-spacing: -.045em; }
+h1 { margin-block: .35rem .7rem; }
+h2 { font-size: clamp(2.2rem, 4.4vw, 3.2rem); }
+.lead { max-width: 67ch; }
+.signals, .ad-plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.signals { margin: 1.55rem 0 2rem; }
+.signals a { border-top: 1px solid var(--rule); padding-top: .9rem; font-size: .9rem; text-decoration: none; }
+.signals a:hover { text-decoration: underline; }
+strong { display: block; font-size: 2.45rem; }
+#ads { background: var(--forest); color: var(--ivory); padding: clamp(1.3rem, 3vw, 2.6rem); }
+#ads .eyebrow, #ads h3, .cost strong { color: #ffdda5; }
+.cost { text-align: right; font-size: .83rem; }
+.ad-plan { margin-block: 1.5rem; border-block: 1px solid #fff3; padding-block: 1.5rem; font-size: .91rem; }
+h3 { font: 620 1.65rem/1.1 var(--serif); margin-bottom: .6rem; }
+.ad-foot p { font-size: .86rem; max-width: 76ch; }
+.button { flex-shrink: 0; }
+.plan { margin-top: 2.4rem; }
+ol { list-style: none; padding: 0; margin-bottom: 0; }
+li { display: grid; grid-template-columns: 9rem auto; padding-block: 1rem; border-top: 1px solid var(--rule); font-size: .93rem; }
+li:last-child { border-bottom: 1px solid var(--rule); }
+@media (max-width: 740px) {
+  .ad-head, .ad-foot, footer.bar { flex-direction: column; align-items: start; }
+  .signals, .ad-plan, li { grid-template-columns: 1fr; gap: 1rem; }
+  .signals { gap: .55rem; margin-block: 1.3rem; }
+  .signals a { display: grid; grid-template-columns: 6rem 1fr; gap: .6rem; align-items: center; font-size: .8rem; padding-top: .55rem; }
+  .signals strong { font-size: 1.45rem; }
+  .cost { text-align: left; }
+  .cost strong { font-size: 1.95rem; }
+  .ad-plan { padding-block: 1.2rem; margin-block: 1rem; }
+  li { gap: .25rem; }
+}
+@media print {
+  header.bar, footer.bar, .button { display: none; }
+  #ads { print-color-adjust: exact; }
+}

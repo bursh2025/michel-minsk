@@ -1,17 +1,14 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Welcome from '../components/Welcome.astro';
 import Space from '../components/Space.astro';
 import GuestFooter from '../components/GuestFooter.astro';
 import TableStory from '../components/TableStory.astro';
-import Booking from '../components/Booking.astro';
-import area from '../assets/area.webp';
+import Contacts from '../components/Contacts.astro';
 import { cafe, links, path } from '../site';
 import { dishById, menuPhoto } from '../menu';
 import '../styles/guest.css';
 
-const telephone = `tel:${cafe.telephone}`;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
@@ -53,22 +50,7 @@ const schema = {
     <Welcome />
     <TableStory />
     <Space />
-    <Booking />
-    <section class="wrap contacts" id="contacts" aria-labelledby="contacts-title">
-      <div>
-        <h2 id="contacts-title">Как нас <em>найти</em></h2>
-        <address>Минск, {cafe.address}</address>
-        <p>Ежедневно {cafe.hours} · <a href={telephone}>{cafe.phone}</a></p>
-        <div class="actions">
-          <a class="button button-outline" href={links.yandexRoute}>Маршрут в Яндексе <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href={links.googleRoute}>Google Maps <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <figure class="contacts-map">
-        <Image src={area} alt="Участок центра Минска с отметкой Michel на улице Карла Маркса" widths={[440, 720, 900]} sizes="(max-width: 700px) 94vw, 45vw" format="webp" quality={82} />
-        <figcaption><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></figcaption>
-      </figure>
-    </section>
+    <Contacts />
   </main>
 
   <GuestFooter />

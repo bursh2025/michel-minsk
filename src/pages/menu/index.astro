@@ -56,6 +56,15 @@ const schema = {
         {filters.map(([slug, name]) => (
           <a data-filter={slug} href={`#${slug}`} aria-current={slug === 'all' ? 'true' : undefined}>{name}</a>
         ))}
+        <label class="category-picker">
+          <select aria-label="Категория блюд">
+            <option value="all" disabled>Категории</option>
+            {filters.slice(1).map(([slug, name]) => <option value={slug}>{name}</option>)}
+          </select>
+          <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
+            <path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </label>
       </nav>
       <section id="all" aria-label="Блюда" class="dish-catalog">
         {cards.map((item, index) => {
@@ -65,14 +74,14 @@ const schema = {
               {first(item.category) === item.id && <span id={item.category} class="section-anchor" />}
               {item.section !== item.category && <span id={item.section} class="section-anchor" />}
               {photo ? (
-                <a class="catalog-photo" href={photo.src} aria-label={`Увеличить фото блюда «${item.name}»`}>
+                <a class="catalog-photo" href={photo.src} aria-label={`Фото блюда «${item.name}»`}>
                   <DishPhoto item={item} priority={index < 2}/>
                 </a>
               ) : (
                 <div class="without-photo" aria-hidden="true"><em>Michel</em><span>café</span></div>
               )}
               <div class="catalog-info">
-                <h2>{item.name}</h2>
+                <h2><a href={`#dish-${item.id}`} class="dish-link">{item.name}</a></h2>
                 <p class="catalog-facts">
                   <strong>{item.price} <small>BYN</small></strong>
                   <span>{item.weight ? `${item.weight} г` : 'Вес не указан'}</span>
@@ -92,19 +101,21 @@ const schema = {
     </div>
     <Booking />
     <dialog class="viewer" aria-labelledby="viewer-name">
-      <button type="button" class="close" aria-label="Закрыть">×</button>
+      <button type="button" class="close" aria-label="Закрыть" autofocus>×</button>
       <div class="viewer-body">
         <div class="viewer-image"></div>
-        <div class="viewer-content">
+        <div class="viewer-content" aria-live="polite" aria-atomic="true">
           <h2 id="viewer-name"></h2>
           <p class="viewer-facts"></p>
           <p class="viewer-description"></p>
-          <div class="viewer-links">
-            <button type="button" aria-label="Предыдущее фото" data-direction="-1">←</button>
-            <button type="button" aria-label="Следующее фото" data-direction="1">→</button>
-            <a rel="noopener" target="_blank">Открыть фото ↗</a>
-          </div>
+          <a class="original" rel="noopener" target="_blank">Открыть фото ↗</a>
         </div>
+      </div>
+      <div class="viewer-links">
+        <button type="button" aria-label="Предыдущее блюдо" data-direction="-1">←</button>
+        <span class="viewer-count"></span>
+        <button type="button" aria-label="Следующее блюдо" data-direction="1">→</button>
+        <button type="button" class="back-to-menu">К меню</button>
       </div>
     </dialog>
   </main>

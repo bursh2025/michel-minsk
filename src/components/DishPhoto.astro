@@ -11,7 +11,7 @@ interface Props {
 const { item, hero, priority } = Astro.props;
 const photo = menuPhoto(item);
 const sizes = hero ? '(max-width: 700px) 118vw, (max-width: 1600px) 69vw, 1100px'
-  : '(max-width: 560px) 94vw, (max-width: 850px) 48vw, 430px';
+  : '(max-width: 850px) 52vw, 460px';
 ---
 {photo && (
   <span class="dish-photo" data-photo={item.id}>

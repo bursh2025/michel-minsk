@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import area from '../assets/centre-detail.webp';
+import entrance from '../assets/space/entrance.webp';
+import { cafe, links } from '../site';
+import '../styles/contacts.css';
+
+const labels = [
+  ['ул. Карла Маркса', 459, 127, -38],
+  ['ул. Володарского', 374, 263, 54],
+  ['пр. Независимости', 177, 193, -39],
+  ['ул. Кирова', 526, 235, -38],
+  ['ул. Комсомольская', 559, 103, 55],
+  ['Михайловский сквер', 251, 364, 0],
+  ['Стадион Динамо', 709, 311, 0],
+] as const;
+---
+<section class="contacts" id="contacts" aria-labelledby="contacts-title">
+  <div class="wrap contact-grid">
+    <div class="directions">
+      <p class="eyebrow">В центре Минска</p>
+      <h2 id="contacts-title">Как <em>добраться</em></h2>
+      <address>{cafe.city}, {cafe.address}</address>
+      <div class="actions">
+        <a class="button" href={links.yandexRoute}>Яндекс Карты ↗</a>
+        <a class="button" href={links.googleRoute}>Google Карты ↗</a>
+      </div>
+    </div>
+    <figure class="local-map">
+      <div class="map-frame" role="group" aria-label="Карта района Michel" tabindex="0">
+        <div class="terrain">
+          <img src={area.src} width={area.width} height={area.height} loading="lazy" decoding="async" draggable="false" alt="Квартал между проспектом Независимости и улицей Кирова в Минске" />
+          {labels.map(([text,x,y,angle]) =>
+            <span class:list={['street', {'landmark': !angle}]} style={`left:${x / 8}%;top:${y / 8 * area.width / area.height}%;--angle:${angle}deg`}>{text}</span>
+          )}
+          <a class="pin" href={links.yandex} aria-label="Michel на Яндекс Картах">
+            <span><b>MICHEL</b>{cafe.address}</span>
+            <svg viewBox="0 0 36 48" width="36" height="48" aria-hidden="true">
+              <path d="M18 46C15 39 1 28 1 18a17 17 0 1 1 34 0c0 10-14 21-17 28Z" fill="#943c29" stroke="#fff9e9" stroke-width="2"/>
+              <path fill="currentColor" d="M18 6Q19 17 29 18Q19 19 18 30Q17 19 7 18Q17 17 18 6"/>
+            </svg>
+          </a>
+        </div>
+        <div class="map-tools" hidden>
+          <button type="button" aria-label="Уменьшить карту" disabled>−</button>
+          <button type="button" aria-label="Увеличить карту">+</button>
+        </div>
+      </div>
+      <figcaption><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Снимок Яндекс Карт · Метка приблизительная</figcaption>
+    </figure>
+    <div class="visit">
+      <a class="entrance" href={links.yandex + 'gallery/'}>
+        <Image src={entrance} widths={[440, 720, 960]} sizes="(max-width: 760px) 90vw, 460px" alt="Визуализация фасада Michel" />
+        <span>Фото гостей ↗</span><small>Визуализация</small>
+      </a>
+      <dl>
+        <div><dt>Ежедневно</dt><dd>{cafe.hours}</dd></div>
+        <div><dt>Бронь по телефону</dt><dd>до {cafe.lastBooking}</dd></div>
+      </dl>
+      <a id="booking" class="button button-cream" href={`tel:${cafe.telephone}`}>Позвонить <span>{cafe.phone}</span></a>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/map';
+</script>

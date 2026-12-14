@@ -74,5 +74,9 @@ const initial = figures(inputs.map(i=>i[1]));
     recalc();
   }));
   document.querySelector('#reset')!.addEventListener('click',()=>{fields.forEach(f=>f.value=f.defaultValue);recalc()});
+  if (new URLSearchParams(location.search).get('test') === 'direct') {
+    // Break-even example from the search campaign brief.
+    [fields[4].value, fields[5].value, fields[6].value, fields[7].value] = ['8', '0', '0', '200'];
+  }
   recalc();
 </script>
