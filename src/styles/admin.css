@@ -10,7 +10,7 @@ main a:hover,footer a:hover{color:var(--rust)}
 nav{position:sticky;top:0;background:var(--paper);z-index:5;border-block:1px solid var(--rule)}
 .nav-row{position:relative;justify-content:space-between;font-size:.84rem;font-weight:700;gap:.45rem}
 .nav-row>a,summary{display:block;cursor:pointer;text-decoration:none;padding:.9rem 0;border-bottom:2px solid transparent}
-.nav-row>a:first-child{font-size:1.2rem;line-height:1}
+.nav-row>a:first-child{white-space:nowrap}
 .nav-row>a:hover,.nav-row a[aria-current]{color:var(--rust);border-color:currentColor}
 summary::-webkit-details-marker{display:none}
 summary::after{content:' +';margin-left:.5rem}

@@ -1,0 +1,45 @@
+---
+import DishPhoto from './DishPhoto.astro';
+import { dishById } from '../menu';
+import { path } from '../site';
+import textures from '../assets/toast-layers.webp';
+import '../styles/edition-toast.css';
+
+const dish = dishById(18);
+const ingredients = ['Фисташки', 'Авокадо', 'Хумус', 'Кампань'];
+---
+<section id="toast" class="avocado" aria-labelledby="toast-title">
+  <div class="avocado-stage">
+    <div class="avocado-scene">
+      <div class="avocado-light" aria-hidden="true"></div>
+      <div class="avocado-title">
+        <h2 id="toast-title">Авокадо-<em>тост</em></h2>
+        <a href={path('menu/#dish-' + dish.id)} aria-label={`${dish.name} в меню, ${dish.weight} г, ${dish.price} BYN`}>
+          {dish.weight} г <i aria-hidden="true"></i> {dish.price} BYN
+        </a>
+      </div>
+      <svg class="avocado-ring" viewBox="0 0 1000 680" aria-hidden="true" fill="none" stroke="currentColor">
+        <ellipse cx="500" cy="340" rx="480" ry="298" vector-effect="non-scaling-stroke" />
+        <path d="M37 337C37 195 210 62 498 62M963 344C963 484 790 618 502 618" />
+        <path d="M500 20L508 42L500 64L492 42ZM500 616L508 638L500 660L492 638Z" fill="currentColor" />
+      </svg>
+      <div class="avocado-plate" aria-hidden="true">
+        <span class="porcelain"><DishPhoto item={dish} hero priority /></span>
+        <span class="toast-stack" data-textures={textures.src} hidden></span>
+      </div>
+      <ul class="avocado-labels" aria-label="Ингредиенты">
+        {ingredients.map(name => (
+          <li>
+            <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor">
+              <path d="M0 22L24 2H100" pathLength="1" />
+            </svg>
+            <span>{name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/edition-toast';
+</script>

@@ -5,7 +5,7 @@ export type MenuItem = {
   name: string;
   price: number;
   weight?: number;
-  description: string;
+  description?: string;
 };
 
 type MenuGroup = {
@@ -41,7 +41,7 @@ export const menu: MenuGroup[] = [
   },
   {
     slug: 'fish',
-    name: 'Рыба',
+    name: 'Рыба и морепродукты',
     items: [
       { id: 7, name: 'Фиш энд Чипс', price: 45, weight: 450, description: 'Филе трески в темпуре, обжаренное в растительном масле. К рыбе подают картофель пай и соус тартар.' },
     ],
@@ -84,10 +84,59 @@ export const menu: MenuGroup[] = [
     slug: 'toast',
     name: 'Закуски · тост',
     items: [
-      { id: 18, name: 'Авокадо-тост', price: 30, weight: 195, description: 'Мультизлаковый хлеб, поджаренный на сливочном масле, с хумусом и половинкой авокадо. Заправка на основе соевого соуса и терияки, дроблёные фисташки и фисташковый крем.' },
+      { id: 18, name: 'Авокадо-тост', price: 30, weight: 195, description: 'Французский хлеб «Кампань» из пекарни PAUL, поджаренный на сливочном масле, с хумусом и половинкой авокадо. Заправка на основе соевого соуса и терияки, дроблёные фисташки и фисташковый крем.' },
     ],
   },
 ];
+
+// Additional dishes from https://eda-dostavka.com/minsk/restorany/michel/.
+// Preserve the original prices and IDs for dishes already in the photo catalog.
+const additions: MenuGroup[] = [
+  { slug: 'breakfast', name: 'Завтраки', items: [
+    { id: 19, name: 'Сырники с соусом из манго и личи', weight: 350, price: 23 },
+    { id: 20, name: 'Бенедикт с креветками на гриле', weight: 310, price: 36 },
+    { id: 21, name: 'Рисовая каша с ананасом на гриле', weight: 330, price: 22 },
+    { id: 22, name: 'Сырники с ягодным компоте', weight: 300, price: 23 },
+    { id: 23, name: 'Сырники с солёной карамелью', weight: 280, price: 23 },
+  ] },
+  { slug: 'spreads', name: 'Намазки', items: [
+    { id: 24, name: 'Грибной паштет', weight: 200, price: 10 },
+    { id: 25, name: 'Баклажанная сальса', weight: 180, price: 10 },
+    { id: 26, name: 'Сальса из печёного перца', weight: 190, price: 10 },
+    { id: 27, name: 'Говяжий тартар с каперсами', weight: 160, price: 10 },
+    { id: 28, name: 'Хумус с томатами кимчи', weight: 200, price: 10 },
+  ] },
+  { slug: 'starters', name: 'Закуски', items: [
+    { id: 29, name: 'Хумус с зелёными маринованными томатами', weight: 270, price: 20 },
+    { id: 30, name: 'Пататас бравас', weight: 170, price: 15 },
+    { id: 31, name: 'Говяжий тартар с баклажанной сальсой', weight: 270, price: 25 },
+  ] },
+  { slug: 'salads', name: 'Салаты', items: [
+    { id: 32, name: 'Салат со стейком, печёной тыквой и копчёным миндалём', weight: 210, price: 30 },
+    { id: 33, name: 'Цезарь с цыплёнком', weight: 245, price: 25 },
+    { id: 34, name: 'Салат с северными креветками', weight: 220, price: 32 },
+  ] },
+  { slug: 'soups', name: 'Супы', items: [
+    { id: 35, name: 'Крем-суп из овощей на гриле с томлёной говядиной', weight: 300, price: 20 },
+    { id: 36, name: 'Морепродукты в пряном бульоне', weight: 340, price: 22 },
+  ] },
+  { slug: 'fish', name: 'Рыба и морепродукты', items: [
+    { id: 37, name: 'Рисовая лапша с креветками', weight: 285, price: 38 },
+    { id: 38, name: 'Кальмар на гриле, пюре из корня сельдерея и сальса верде', weight: 270, price: 30 },
+    { id: 39, name: 'Лосось с солёными мандаринами и жареным картофелем', weight: 290, price: 40 },
+  ] },
+  { slug: 'meat', name: 'Мясо', items: [
+    { id: 40, name: 'Фланк-стейк с соусом беарнез и картофелем фри', weight: 280, price: 45 },
+    { id: 41, name: 'Голубцы с говядиной, страчателлой и ромеско', weight: 350, price: 25 },
+    { id: 42, name: 'Цыплёнок с маринованными грибами и сливочным пюре', weight: 340, price: 25 },
+  ] },
+];
+
+for (const group of additions) {
+  const section = menu.find(entry => entry.slug === group.slug);
+  if (section) section.items.push(...group.items);
+  else menu.push(group);
+}
 
 const photos = import.meta.glob<ImageMetadata>('./assets/menu/*.webp', { eager: true, import: 'default' });
 
@@ -95,10 +144,11 @@ export function menuPhoto(item: MenuItem): ImageMetadata | undefined {
   return photos[`./assets/menu/${String(item.id).padStart(2, '0')}.webp`];
 }
 
-// Keep the nine original sections for structured data and old hash links.
+// Keep the original sections for structured data and old hash links.
 export const dishes = menu.flatMap(group => group.items.map(item => ({
   ...item,
   section: group.slug,
+  groupName: group.name,
   category: ['toast', 'vitello'].includes(group.slug) ? 'starters' : group.slug,
 })));
 

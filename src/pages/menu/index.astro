@@ -1,22 +1,27 @@
 ---
 import DishPhoto from '../../components/DishPhoto.astro';
-import Booking from '../../components/Booking.astro';
+import { Image } from 'astro:assets';
+import kitchen from '../../assets/space/kitchen.webp';
 import Base from '../../layouts/Base.astro';
-import GuestHeader from '../../components/GuestHeader.astro';
-import GuestFooter from '../../components/GuestFooter.astro';
+import EditionHeader from '../../components/EditionHeader.astro';
+import Icon from '../../components/EditionIcon.astro';
 import { menu, menuPhoto, dishes, dishById } from '../../menu';
-import { links, path } from '../../site';
-import '../../styles/guest.css';
+import { cafe, links, path } from '../../site';
+import '../../styles/edition.css';
 import '../../styles/menu.css';
 
 const filters = [
-  ['all', 'Все блюда'], ['starters', 'Закуски'], ['salads', 'Салаты'], ['soups', 'Супы'],
+  ['all', 'Все блюда'], ['breakfast', 'Завтраки'], ['spreads', 'Намазки'], ['starters', 'Закуски'], ['salads', 'Салаты'], ['soups', 'Супы'],
   ['fish', 'Рыба'], ['meat', 'Мясо'], ['vegetables', 'Овощи'], ['desserts', 'Десерты'],
 ];
-const featured = [18, 13, 9, 1, 6, 14];
+const featured = [18, 9, 14, 1, 6, 13];
 const cards = [...featured.map(dishById), ...dishes.filter(item => !featured.includes(item.id))];
-const first = (slug: string) => cards.find(item => item.category === slug)?.id;
-const menuDate = '2026-12-13';
+const withPhotos = cards.filter(item => menuPhoto(item));
+const textGroups = filters.slice(1).map(([slug, name]) => ({
+  slug, name, items: cards.filter(item => item.category === slug && !menuPhoto(item)),
+})).filter(group => group.items.length);
+const first = (slug: string) => withPhotos.find(item => item.category === slug)?.id;
+const categoryName = (slug: string) => filters.find(([id]) => id === slug)?.[1];
 const menuUrl = new URL(path('menu/'), Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
@@ -41,90 +46,131 @@ const schema = {
 ---
 <Base
   title="Меню кафе Michel в Минске · Блюда и цены"
-  description="Меню кафе Michel на Карла Маркса, 9 в Минске. Закуски, салаты, рыба, мясо, супы и десерты с фото, ценами и весом порций."
+  description="Меню кафе Michel на Карла Маркса, 9 в Минске. Завтраки, намазки, закуски, салаты, рыба, мясо, супы и десерты. Цены и вес порций."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
-  <GuestHeader menuPage />
+  <EditionHeader menuPage />
 
   <main id="main">
-    <div class="wrap full-menu">
-      <header class="menu-heading">
+    <header class="menu-heading">
+      <Image src={kitchen} widths={[720, 1024, 1536]} sizes="(max-width: 700px) 100vw, 75vw" priority quality={88} alt="" />
+      <div class="page-width">
+        <p class="kicker">Европейская кухня</p>
         <h1>Меню <em>Michel</em></h1>
-        <p>Наличие блюд и цены<br /> уточняйте в кафе.</p>
-      </header>
-      <nav class="categories" aria-label="Разделы меню">
-        <script is:inline>document.currentScript.parentElement.classList.add('has-picker');</script>
-        {filters.map(([slug, name]) => (
-          <a data-filter={slug} href={`#${slug}`} aria-current={slug === 'all' ? 'true' : undefined}>{name}</a>
-        ))}
-        <label class="category-picker">
-          <select aria-label="Категория блюд">
-            <option value="all" disabled>Категории</option>
-            {filters.slice(1).map(([slug, name]) => <option value={slug}>{name}</option>)}
-          </select>
-          <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
-            <path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/>
+      </div>
+    </header>
+
+    <div class="menu-tools">
+      <div class="page-width">
+        <nav class="categories" aria-label="Разделы меню">
+          {filters.map(([slug, name]) => (
+            <a data-filter={slug} href={`#${slug}`} draggable="false" aria-current={slug === 'all' ? 'true' : undefined}>{name}</a>
+          ))}
+        </nav>
+        <a class="open-search" href="#search" aria-label="Поиск по меню" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7.5" /><path d="M16 16l5.5 5.5"/>
           </svg>
-        </label>
-      </nav>
-      <section id="all" aria-label="Блюда" class="dish-catalog">
-        <script is:inline>
-          if (window.HTMLDialogElement?.prototype.showModal) document.currentScript.parentElement.classList.add('interactive');
-        </script>
-        {cards.map((item, index) => {
-          const photo = menuPhoto(item);
-          return (
-            <article id={`dish-${item.id}`} data-category={item.category} class="catalog-item">
-              {first(item.category) === item.id && <span id={item.category} class="section-anchor" />}
-              {item.section !== item.category && <span id={item.section} class="section-anchor" />}
-              {photo ? (
-                <a class="catalog-photo" href={photo.src} aria-label={`Фото блюда «${item.name}»`}>
-                  <DishPhoto item={item} priority={index < 2}/>
-                </a>
-              ) : (
-                <div class="without-photo" aria-hidden="true"><em>Michel</em><span>café</span></div>
-              )}
-              <div class="catalog-info">
-                <h2><a href={`#dish-${item.id}`} class="dish-link">{item.name}</a></h2>
-                <p class="catalog-facts">
-                  <strong>{item.price} <small>BYN</small></strong>
-                  <span>{item.weight ? `${item.weight} г` : 'Вес не указан'}</span>
-                </p>
-                <details>
-                  <summary>Состав</summary>
-                  <p class="catalog-description">{item.description}</p>
-                </details>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-      <p class="fine-print photo-provenance">
-        Блюда и фотографии из <a href={links.yandexMenu}>меню Michel на Яндекс Картах</a> на <time datetime={menuDate}>13 декабря 2026 года</time>. Снимки обработаны, на части фото восстановлены обрезанные края посуды. Яндекс отмечает, что меню давно не обновлялось.
-      </p>
+          <span>Поиск</span>
+        </a>
+        <div class="menu-search" role="search" hidden>
+          <input type="search" aria-label="Поиск по меню" placeholder="Блюдо или ингредиент" autocomplete="off" />
+          <a class="close-search" href="#all" aria-label="Закрыть поиск">Отмена</a>
+        </div>
+      </div>
     </div>
-    <Booking />
+
+    <section class="page-width dish-catalog" id="all" aria-label="Блюда">
+      <span class="section-anchor" id="search"></span>
+      <p class="search-status" role="status"></p>
+      <div class="photo-grid">
+        {withPhotos.map((item, index) => (
+          <article id={`dish-${item.id}`} data-category={item.section === 'toast' ? 'starters breakfast' : item.category}
+            data-label={categoryName(item.section === 'toast' ? 'breakfast' : item.category)} class="catalog-item">
+            {first(item.category) === item.id && <span id={item.category} class="section-anchor" />}
+            {item.section !== item.category && <span id={item.section} class="section-anchor" />}
+            {item.section === 'toast' && <span id="breakfast" class="section-anchor" />}
+            <a class="catalog-photo" href={menuPhoto(item)!.src} aria-label={`Фото блюда «${item.name}»`}>
+              <DishPhoto item={item} priority={index < 3} />
+            </a>
+            <div class="catalog-info">
+              <h2><a href={`#dish-${item.id}`} class="dish-link">{item.name}</a></h2>
+              <p class="catalog-facts">
+                <strong>{item.price} <small>BYN</small></strong>
+                <span>{item.weight ? `${item.weight} г` : 'Вес не указан'}</span>
+              </p>
+              {item.description && <details>
+                <summary>Состав</summary>
+                <p class="catalog-description">{item.description}</p>
+              </details>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="dish-groups">
+        {textGroups.map(({slug, name, items}) => (
+          <section class="text-group" aria-labelledby={`group-${slug}`}>
+            {!first(slug) && slug !== 'breakfast' && <span id={slug} class="section-anchor" />}
+            <h2 id={`group-${slug}`}>{name}</h2>
+            {items.map(item => (
+              <article id={`dish-${item.id}`} class="catalog-item" data-category={slug} data-label={name}>
+                <div class="catalog-info">
+                  <h3><a href={`#dish-${item.id}`} class="dish-link">{item.name}</a></h3>
+                  <p class="catalog-facts">
+                    <strong>{item.price} <small>BYN</small></strong>
+                    <span>{item.weight ? `${item.weight} г` : 'Вес не указан'}</span>
+                  </p>
+                  {item.description && <details>
+                    <summary>Состав</summary>
+                    <p class="catalog-description">{item.description}</p>
+                  </details>}
+                </div>
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+      <p class="menu-note">Цены на доставку могут отличаться. Наличие блюд и цены уточняйте в кафе.</p>
+    </section>
+
     <dialog class="viewer" aria-labelledby="viewer-name">
-      <button type="button" class="close" aria-label="Закрыть" autofocus>×</button>
+      <button type="button" class="close" aria-label="Закрыть" autofocus><Icon name="close"/></button>
       <div class="viewer-body">
         <div class="viewer-image"></div>
         <div class="viewer-content" aria-live="polite" aria-atomic="true">
+          <p class="viewer-category kicker"></p>
           <h2 id="viewer-name"></h2>
           <p class="viewer-facts"></p>
           <p class="viewer-description"></p>
-          <a class="original" rel="noopener" target="_blank">Открыть фото ↗</a>
+          <a class="original" rel="noopener" target="_blank">Открыть фото</a>
         </div>
       </div>
       <div class="viewer-links">
-        <button type="button" aria-label="Предыдущее блюдо" data-direction="-1">←</button>
-        <span class="viewer-count"></span>
-        <button type="button" aria-label="Следующее блюдо" data-direction="1">→</button>
-        <button type="button" class="back-to-menu">К меню</button>
+        <button type="button" class="pill back-to-menu">К меню</button>
       </div>
     </dialog>
   </main>
 
-  <GuestFooter />
+  <footer class="menu-footer" id="booking">
+    <div class="page-width">
+      <div class="menu-contact">
+        <a class="menu-logo" href={path()}>Michel</a>
+        <div>
+          <a href={path('#contacts')}>{cafe.city}, {cafe.address}</a>
+          <p>Ежедневно {cafe.hours}</p>
+        </div>
+      </div>
+      <div class="menu-booking">
+        <a href={`tel:${cafe.telephone}`}>{cafe.phone}</a>
+        <a class="pill" href={path('#booking')}>Забронировать стол</a>
+      </div>
+      <div class="menu-socials">
+        <a href={path()}>Главная</a>
+        <a href={links.instagram}>Instagram</a>
+        <a href={links.telegram}>Telegram</a>
+      </div>
+    </div>
+  </footer>
   <script>
     import '../../scripts/catalog';
   </script>

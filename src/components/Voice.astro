@@ -10,7 +10,7 @@ const mentions = [
   <h2>О чём пишут гости</h2>
   <div class="ratings grid3">
     {ratings.map(([name,score,count,url,caption])=><article>
-      <h3>{name}</h3><strong>{score}<small> / 5</small></strong><p>{count}</p><a href={url}>{caption} ↗</a>
+      <h3>{name}</h3><strong>{score}<small> / 5</small></strong><p>{count}</p><a href={url}>{caption}</a>
     </article>)}
   </div>
   <p class="note">В срезе Яндекса за 12 декабря было 1 164 оценки и 486 отзывов. На следующий день в выдаче больше на одну оценку и один текст. Разные площадки считают их по-разному.</p>
@@ -44,7 +44,7 @@ const mentions = [
     <h3>{j?'За что благодарят':'Что не устроило'}</h3>
     {group.map(([date,stars,observation,action,source])=>
       <article class="voice">
-        <div><a href={source}>{date} ↗</a>
+        <div><a href={source}>{date}</a>
           {stars ? <a class="stars" href={i?source:feed} aria-label={'Оценка в Restaurant Guru '+stars+' из 5'}>{stars} ★</a> : <small>Без видимой оценки</small>}
         </div><p>{observation}</p><p><span class="mobile-label">Действие · </span>{action}</p>
       </article>

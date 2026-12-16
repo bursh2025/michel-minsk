@@ -1,0 +1,53 @@
+---
+import Icon from './EditionIcon.astro';
+import { path } from '../site';
+interface Props { menuPage?: boolean }
+const { menuPage = false } = Astro.props;
+const home = menuPage ? path() : '';
+---
+<header class:list={['mast', { 'menu-header': menuPage }]}>
+  <div class="page-width">
+    <a href={home + '#home'} class="monogram" aria-label="Michel · Наверх">
+      <svg viewBox="0 0 68 56" width="64" height="54" fill="currentColor" aria-hidden="true">
+        <path d="M2 50c8-1 9-5 10-13l3-26c0-4-3-5-9-5V4h15l15 34L51 4h13v2c-6 0-7 2-7 6l2 29c.4 7 2 8 8 9v1H44v-1c7-1 9-3 8-9l-2-29-18 40h-1L14 12l1-1 2 1-2 25c-1 10 1 12 9 13v1H2z"/>
+        <path d="M34 1Q35 10 42 11Q35 12 34 21Q33 12 26 11Q33 10 34 1"/>
+      </svg>
+    </a>
+    <nav id="navigation" aria-label="Разделы кафе">
+      <a href={home + '#about'}>Завтраки</a>
+      <a href={menuPage ? '#main' : '#menu'} aria-current={menuPage ? 'page' : undefined}>Меню</a>
+      <a href={home + '#interior'}>Интерьер</a>
+      <a href={home + '#contacts'}>Как добраться</a>
+    </nav>
+    <a class="pill reserve" href={home + '#booking'}>Забронировать стол</a>
+    <button class="hamburger" aria-controls="navigation" aria-expanded="false" aria-label="Открыть навигацию"><Icon name="menu" /><Icon name="close" /></button>
+  </div>
+</header>
+<script>
+  const mast = document.querySelector<HTMLElement>('.mast')!;
+  const toggle = document.querySelector<HTMLElement>('.hamburger')!;
+  function navigation(open: boolean) {
+    mast.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Закрыть навигацию' : 'Открыть навигацию');
+  }
+  toggle.addEventListener('click', () => navigation(!mast.classList.contains('open')));
+  document.addEventListener('click', e => {
+    if (!(e.target as Element).closest('.hamburger')) navigation(false);
+  });
+  mast.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mast.classList.contains('open')) {
+      navigation(false);
+      toggle.focus();
+    }
+  });
+  mast.addEventListener('focusout', e => {
+    if (!mast.contains(e.relatedTarget as Node | null)) navigation(false);
+  });
+  function updateHeader() {
+    mast.classList.toggle('solid', scrollY > 24);
+  }
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  window.addEventListener('pageshow', updateHeader);
+  updateHeader();
+</script>

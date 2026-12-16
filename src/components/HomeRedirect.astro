@@ -1,0 +1,17 @@
+---
+import { path } from '../site';
+const home = path();
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Кафе Michel в Минске</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(home, Astro.site)} />
+    <script is:inline define:vars={{home}}>location.replace(home + location.search + location.hash);</script>
+    <meta http-equiv="refresh" content={`0;url=${home}`} />
+  </head>
+  <body><a href={home}>Кафе Michel</a></body>
+</html>

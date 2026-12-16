@@ -8,16 +8,16 @@ const report = path('admin/report/');
 <Base title="Michel · План на 90 дней" description="Приоритеты кафе, тест контекстной рекламы и оценка окупаемости." noindex>
   <header class="wrap bar">
     <a class="wordmark" href={path()}>Michel<span>.</span></a>
-    <a href={report}>Полный отчёт ↗</a>
+    <a href={report}>Полный отчёт</a>
   </header>
   <main class="wrap" id="main">
     <p class="eyebrow">Минск · Срез на 13.12.2026</p>
     <h1>План на <em>90 дней</em></h1>
     <p class="lead">Заполняем свободные часы без роста очередей. Сначала проверяем меню и скорость подачи.</p>
     <div class="signals">
-      <a href={report + '#reviews'}><strong>59 из 200</strong>отзывов о завтраках ↗</a>
-      <a href={report + '#diagnosis'}><strong>7 из 50</strong>отзывов о долгом ожидании ↗</a>
-      <a href={report + '#budget'}><strong>280 BYN</strong>лимит на первый этап ↗</a>
+      <a href={report + '#reviews'}><strong>59 из 200</strong>отзывов о завтраках</a>
+      <a href={report + '#diagnosis'}><strong>7 из 50</strong>отзывов о долгом ожидании</a>
+      <a href={report + '#budget'}><strong>280 BYN</strong>лимит на первый этап</a>
     </div>
 
     <section id="ads" aria-labelledby="ads-title">
@@ -41,7 +41,7 @@ const report = path('admin/report/');
       </div>
       <div class="ad-foot">
         <p>Отдельный тест на 30 дней после первого этапа. Остановить при убытке за цикл или росте времени подачи (P90) более чем на 10% две смены подряд.</p>
-        <a class="button button-cream" href={report + '?test=direct#revenue'}>Проверить расчёт ↗</a>
+        <a class="button button-cream" href={report + '?test=direct#revenue'}>Проверить расчёт</a>
       </div>
     </section>
 
@@ -56,6 +56,6 @@ const report = path('admin/report/');
   </main>
   <footer class="wrap bar">
     <p>Открытая сводка. Бюджеты условные, касса не подключена.</p>
-    <a download="Michel-smena.csv" href={path('admin/smena.csv')}>Журнал смены ↓ CSV</a>
+    <a download="Michel-smena.csv" href={path('admin/smena.csv')}>Журнал смены (CSV)</a>
   </footer>
 </Base>

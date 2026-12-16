@@ -1,0 +1,117 @@
+/* The unpinned layout is also the print and reduced-motion version of the dish. */
+.avocado { color: #28190f; }
+.avocado-stage {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 63% 45%, #fff8e9, var(--sand, #eee2ce) 67%, #e8d5b9);
+}
+.avocado-scene {
+  position: relative;
+  display: grid;
+  padding: clamp(84px, 7vw, 130px) var(--gutter);
+  align-items: center;
+  grid-template-columns: 39% 61%;
+  row-gap: 30px;
+}
+.avocado-light, .avocado-ring { display: none; }
+.avocado-title { z-index: 1; }
+.avocado-title h2 {
+  margin: 0;
+  font: 500 min(8.35vw, 14svh)/.85 var(--serif);
+  letter-spacing: -.06em;
+}
+.avocado-title em { display: block; font-weight: 450; }
+.avocado-title a {
+  display: inline-flex; align-items: center; gap: 16px;
+  min-height: 44px; margin-top: clamp(14px, 3svh, 35px);
+  font-size: clamp(14px, 1.25vw, 24px); font-weight: 650;
+  letter-spacing: .025em; color: inherit; text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+.avocado-title a:hover { border-width: 2px; }
+.avocado-title i { width: .32em; height: .32em; rotate: 45deg; background: currentColor; }
+.avocado-plate { grid-area: 1 / 2 / 3; pointer-events: none; }
+.avocado :is(.porcelain, .dish-photo) { display: block; position: relative; width: 100%; }
+.avocado .dish-photo img { width: 100%; height: auto; }
+.avocado .porcelain { filter: drop-shadow(0 2.2svh 1.6svh #2a120833); }
+.avocado-labels {
+  padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3em .8em;
+  list-style: none; font: italic 520 clamp(21px, 2.25vw, 42px)/1.08 var(--serif);
+}
+.avocado-labels svg { display: none; }
+
+/* The entire scene moves natively through the page, only its inner stage sticks. */
+.avocado.is-moving { height: 245svh; }
+.is-moving .avocado-stage { position: sticky; top: 0; height: 100svh; }
+.is-moving .avocado-scene {
+  position: absolute; inset: 68px 0 0; display: block; padding: 0;
+}
+.is-moving :is(.avocado-light, .avocado-ring, .avocado-plate) {
+  display: block; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+}
+.avocado-light {
+  width: 100%; aspect-ratio: 1; border-radius: 50%; transform: scale(0);
+  background: radial-gradient(ellipse at 50% 42%, #594f31, #393625 19%, #292619 38%, #1a170f 60%);
+}
+.is-moving .avocado-title {
+  position: absolute; top: 50%; left: max(5.5vw, var(--gutter)); translate: 0 -50%;
+  color: #fff9ee; mix-blend-mode: difference; transform-origin: left center;
+}
+.avocado-ring { width: 100%; color: #a87a38; pointer-events: none; }
+.is-moving .avocado-plate { width: min(52vw, 78svh); }
+.avocado :is(.toast-stack, .plate-patch) { position: absolute; inset: 0; pointer-events: none; }
+.avocado :is(.toast-stack, .plate-patch) > span {
+  position: absolute;
+  background-image: var(--textures);
+  background-repeat: no-repeat;
+}
+.avocado .plate-patch > i {
+  position: absolute; top: 53%; left: 28%; width: 49%; height: 29%;
+  background: radial-gradient(ellipse, #230f04 5%, #381e1099 38%, transparent 69%);
+}
+.avocado .toast-stack > span:nth-child(-n+3) { filter: drop-shadow(0 .75svh .55svh #10090454); }
+.is-moving .avocado-labels {
+  position: absolute; inset: 0; pointer-events: none;
+  font-size: min(3.2vw, 5.2svh); color: #fff4df;
+}
+.is-moving .avocado-labels li {
+  position: absolute; left: calc(52% + min(15vw, 22svh)); right: 4.5%;
+  top: var(--row); translate: 0 -50%; opacity: 0;
+  display: grid; grid-template-columns: 1fr 17vw; align-items: center; gap: 1.1vw;
+}
+.is-moving .avocado-labels svg {
+  display: block; width: 100%; height: 2.2svh; overflow: visible;
+  stroke-dasharray: 1; stroke-dashoffset: var(--hidden-line, 1);
+  color: #ebc384;
+}
+.is-moving .avocado-labels li::before {
+  content: ''; position: absolute; left: -3px; top: calc(50% + .91svh - 3px);
+  width: 6px; height: 6px; background: #ffe2aa; border-radius: 50%;
+  box-shadow: 0 0 0 5px #ffe2aa24;
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .avocado-scene { display: flex; flex-direction: column; text-align: center; gap: 18px; }
+  .avocado-title h2 { font-size: min(14vw, 9.5svh); }
+  .avocado-title em { display: inline; }
+  .avocado-title a { margin-top: 6px; }
+  .avocado-plate { width: min(110vw, 75svh); }
+  .avocado-labels { justify-content: center; }
+  .is-moving .avocado-title {
+    top: 4.7%; left: 50%; translate: -50% 0; white-space: nowrap; transform-origin: center top;
+  }
+  .is-moving .avocado-plate { width: min(89vw, 54svh); }
+  .is-moving .avocado-labels { font-size: min(5vw, 3.75svh); }
+  .is-moving .avocado-labels li {
+    display: flex; gap: .4em; left: calc(50% + min(23vw, 15svh)); right: 3%;
+  }
+  .is-moving .avocado-labels li:nth-child(odd) {
+    right: calc(50% + min(23vw, 15svh)); left: 3%; flex-direction: row-reverse;
+  }
+  .is-moving .avocado-labels svg { width: auto; flex: 1; min-width: 0; height: 1.2svh; }
+  .is-moving .avocado-labels li:nth-child(odd) svg { scale: -1 1; }
+  .is-moving .avocado-labels li::before { display: none; }
+}
+@media (max-width: 580px) {
+  .is-moving .avocado-labels svg { display: none; }
+  .is-moving .avocado-labels li { justify-content: flex-end; }
+  .is-moving .avocado-labels li:first-child { translate: 0 -180%; }
+}

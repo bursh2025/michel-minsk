@@ -1,67 +1,125 @@
+import { draggableStrip } from './drag';
+
 const categories = document.querySelector<HTMLElement>('.categories')!;
 const filters = [...categories.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
-const picker = categories.querySelector('select')!;
-const cards = [...document.querySelectorAll<HTMLElement>('.catalog-item')];
+const catalog = document.querySelector<HTMLElement>('.dish-catalog')!;
+const search = document.querySelector<HTMLElement>('.menu-search')!;
+const input = search.querySelector('input')!;
+const openSearch = document.querySelector<HTMLAnchorElement>('.open-search')!;
+const closeSearch = search.querySelector<HTMLAnchorElement>('.close-search')!;
+const status = catalog.querySelector<HTMLElement>('.search-status')!;
+const cards = [...catalog.querySelectorAll<HTMLElement>('.catalog-item')];
+const groups = [...catalog.querySelectorAll<HTMLElement>('.text-group')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 850px)');
 const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
 const body = viewer.querySelector<HTMLElement>('.viewer-body')!;
 const imageBox = viewer.querySelector<HTMLElement>('.viewer-image')!;
 const original = viewer.querySelector<HTMLAnchorElement>('.original')!;
-const arrows = viewer.querySelectorAll<HTMLButtonElement>('[data-direction]');
 const enhanced = typeof viewer.showModal === 'function';
 let active = cards;
 let index = 0;
 
-function filter(slug: string) {
-  picker.value = slug;
-  for (const card of cards) card.hidden = slug !== 'all' && card.dataset.category !== slug;
+const normalize = (value: string) => value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+const plurals = new Intl.PluralRules('ru');
+const descriptions = cards.map(card => normalize([
+  card.querySelector('.dish-link')!.textContent, card.dataset.label,
+  card.querySelector('.catalog-description')?.textContent,
+].join(' ')));
+
+function markEdges() {
+  const { scrollLeft, scrollWidth, clientWidth } = categories;
+  categories.classList.toggle('before', scrollLeft > 2);
+  categories.classList.toggle('after', scrollWidth - clientWidth - scrollLeft > 2);
+}
+
+function showCategory(link: HTMLAnchorElement) {
+  const bar = categories.getBoundingClientRect();
+  const item = link.getBoundingClientRect();
+  if (item.right > bar.right - 22) categories.scrollLeft += item.right - bar.right + 22;
+  else if (item.left < bar.left + 22) categories.scrollLeft -= bar.left - item.left + 22;
+  markEdges();
+}
+
+function filter(slug: string, value = '') {
+  const tokens = normalize(value).split(/[\s-]+/).filter(Boolean);
+  cards.forEach((card, i) => {
+    const matches = slug === 'all' || card.dataset.category?.split(' ').includes(slug);
+    card.hidden = !matches || !tokens.every(token => descriptions[i].includes(token));
+  });
   active = cards.filter(card => !card.hidden);
+  for (const group of groups) group.hidden = !group.querySelector('article:not([hidden])');
+  const form = plurals.select(active.length);
+  const noun = form === 'one' ? 'блюдо' : form === 'few' ? 'блюда' : 'блюд';
+  status.textContent = !tokens.length ? '' : active.length
+    ? `Найдено ${active.length} ${noun}` : 'Блюд не найдено. Попробуйте другое название.';
   for (const link of filters) {
-    if (link.dataset.filter === slug) {
-      link.setAttribute('aria-current', 'true');
-    } else link.removeAttribute('aria-current');
+    if (link.dataset.filter === slug) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
   }
+  if (!categories.hidden) showCategory(categories.querySelector<HTMLAnchorElement>('[aria-current]')!);
+}
+
+function searchMode(open: boolean) {
+  categories.hidden = openSearch.hidden = open;
+  search.hidden = !open;
+  if (!open) input.value = '';
+  else input.focus({ preventScroll: true });
 }
 
 function restore() {
   const target = location.hash.slice(1);
   if (viewer.open) viewer.close();
   if (target === 'booking') return;
-  const slug = filters.find(link => link.dataset.filter === target)?.dataset.filter;
-  filter(slug ?? 'all');
+  const link = filters.find(entry => entry.dataset.filter === target);
+  searchMode(target === 'search');
+  filter(link?.dataset.filter ?? 'all', input.value);
   const item = document.getElementById(target)?.closest('article');
-  if (item && !slug) {
-    item.scrollIntoView({block: 'start'});
+  if (item && !link) {
     if (enhanced) show(item);
-    else item.querySelector('details')!.open = true;
+    else {
+      const details = item.querySelector('details');
+      if (details) details.open = true;
+    }
   }
 }
 
-function selectCategory(slug: string) {
-  const hash = '#' + slug;
-  if (location.hash !== hash) history.pushState(null, '', hash);
-  filter(slug);
-  const catalog = document.querySelector('.dish-catalog')!;
-  if (catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView();
-}
-
-picker.addEventListener('change', () => selectCategory(picker.value));
+draggableStrip(categories);
+categories.addEventListener('scroll', markEdges, { passive: true });
+new ResizeObserver(markEdges).observe(categories);
 for (const link of filters) {
+  link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) showCategory(link);
+  });
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
-    event.preventDefault();
-    const update = () => selectCategory(link.dataset.filter!);
-    if (mobile.matches || reduced.matches || !document.startViewTransition) update();
-    else document.startViewTransition(update);
+    // Reveal the destination before the browser follows the fragment.
+    filter(link.dataset.filter!);
   });
 }
+input.addEventListener('input', () => filter('all', input.value));
+input.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeSearch.click();
+  }
+});
+openSearch.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  searchMode(true);
+  filter('all');
+});
+closeSearch.addEventListener('click', () => {
+  searchMode(false);
+  filter('all');
+  openSearch.focus({ preventScroll: true });
+});
 
 function render() {
   const card = active[index];
   const photo = card.querySelector<HTMLAnchorElement>('.catalog-photo');
-  const media = card.querySelector('.dish-photo, .without-photo')!.cloneNode(true) as HTMLElement;
-  const image = media.querySelector('img');
+  const media = card.querySelector('.dish-photo')?.cloneNode(true) as HTMLElement | undefined;
+  const image = media?.querySelector('img');
   if (image && photo) {
     image.loading = 'eager';
     const preview = photo.querySelector('img')!;
@@ -80,12 +138,13 @@ function render() {
     original.href = photo.href;
   }
   original.hidden = !photo;
-  imageBox.replaceChildren(media);
-  viewer.querySelector('#viewer-name')!.textContent = card.querySelector('h2')!.textContent;
-  viewer.querySelector('.viewer-description')!.textContent = card.querySelector('.catalog-description')!.textContent;
+  viewer.classList.toggle('text-only', !photo);
+  imageBox.replaceChildren();
+  if (media) imageBox.append(media);
+  viewer.querySelector('.viewer-category')!.textContent = card.dataset.label!;
+  viewer.querySelector('#viewer-name')!.textContent = card.querySelector('.dish-link')!.textContent;
+  viewer.querySelector('.viewer-description')!.textContent = card.querySelector('.catalog-description')?.textContent ?? 'Цена и вес по меню доставки. Наличие и цену в зале уточняйте в кафе.';
   viewer.querySelector('.viewer-facts')!.replaceChildren(...Array.from(card.querySelector('.catalog-facts')!.children, child => child.cloneNode(true)));
-  viewer.querySelector('.viewer-count')!.textContent = `${index + 1} / ${active.length}`;
-  arrows.forEach(button => button.disabled = active.length < 2);
   body.scrollTop = 0;
 }
 
@@ -115,6 +174,7 @@ function dismiss() {
 }
 
 if (enhanced) {
+  catalog.classList.add('interactive');
   for (const card of cards) {
     const photo = card.querySelector<HTMLAnchorElement>('.catalog-photo');
     if (photo) {
@@ -130,7 +190,6 @@ if (enhanced) {
     });
   }
   viewer.querySelectorAll('.close, .back-to-menu').forEach(button => button.addEventListener('click', dismiss));
-  for (const button of arrows) button.addEventListener('click', () => next(Number(button.dataset.direction)));
   viewer.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') next(-1);
     if (event.key === 'ArrowRight') next(1);
@@ -144,6 +203,18 @@ if (enhanced) {
     imageBox.replaceChildren();
     viewer.style.removeProperty('transform');
   });
+
+  // Touch has its own vertical dismissal gesture below.
+  let mouseX: number | undefined;
+  body.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('a')) return;
+    mouseX = e.clientX;
+    body.setPointerCapture(e.pointerId);
+  });
+  body.addEventListener('pointerup', e => {
+    if (mouseX !== undefined && Math.abs(mouseX - e.clientX) > 46) next(Math.sign(mouseX - e.clientX));
+  });
+  body.addEventListener('lostpointercapture', () => { mouseX = undefined; });
 
   // Let the browser scroll long descriptions. Only take over a downward pull at the top.
   let start: Touch | undefined;

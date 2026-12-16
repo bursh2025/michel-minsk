@@ -1,13 +1,52 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Welcome from '../components/Welcome.astro';
-import Space from '../components/Space.astro';
-import GuestFooter from '../components/GuestFooter.astro';
-import TableStory from '../components/TableStory.astro';
-import Contacts from '../components/Contacts.astro';
+import Icon from '../components/EditionIcon.astro';
+import DishPhoto from '../components/DishPhoto.astro';
 import { cafe, links, path } from '../site';
 import { dishById, menuPhoto } from '../menu';
-import '../styles/guest.css';
+import EditionToast from '../components/EditionToast.astro';
+import EditionVisit from '../components/EditionVisit.astro';
+import chef from '../assets/space/finish.webp';
+import EditionHeader from '../components/EditionHeader.astro';
+import breakfast from '../assets/space/porridge.webp';
+import bouquet from '../assets/space/bouquet.webp';
+import lounge from '../assets/space/lounge.webp';
+import through from '../assets/space/through.webp';
+import reflection from '../assets/space/reflection.webp';
+import daylight from '../assets/space/daylight.webp';
+import byWindow from '../assets/space/window.webp';
+import waiter from '../assets/space/waiter.webp';
+import pour from '../assets/space/pour.webp';
+import hall from '../assets/space/hall.webp';
+import arches from '../assets/space/arches.webp';
+import terrace from '../assets/space/terrace.webp';
+import mirrors from '../assets/space/mirrors.webp';
+import kitchen from '../assets/space/kitchen.webp';
+import entrance from '../assets/space/entrance.webp';
+
+import '../styles/edition.css';
+
+const gallery = [
+  [
+    [bouquet, 'Букет на общем столе у открытой кухни'],
+    [lounge, 'Зал с круглыми столами и зелёными креслами'],
+    [kitchen, 'У открытой кухни'],
+    [through, 'Вид на зеркала через арку'],
+    [mirrors, 'Столики у зеркал'],
+    [waiter, 'Официант в арке зала'],
+  ],
+  [
+    [byWindow, 'Столик у окна'],
+    [daylight, 'Солнечный свет у входа с улицы Карла Маркса'],
+    [reflection, 'Отражение подвесных ламп в зеркалах'],
+    [arches, 'Зал за кирпичной аркой'],
+    [terrace, 'Летняя терраса'],
+    [entrance, 'Вход с улицы Карла Маркса'],
+  ],
+] as const;
+const selection = [9, 3, 14, 4, 12].map(dishById);
+const menuUrl = path('menu/');
 
 const schema = {
   '@context': 'https://schema.org',
@@ -46,12 +85,96 @@ const schema = {
   description="Кафе Michel на ул. Карла Маркса, 9 в Минске. Европейская кухня, завтраки и десерты. Ежедневно с 09:00 до 23:00. Бронь до 22:30 по телефону +375 44 726-11-11."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <EditionHeader />
   <main id="main">
-    <Welcome />
-    <TableStory />
-    <Space />
-    <Contacts />
+    <section class="cover" id="home" aria-label="Кафе Michel">
+      <div class="backgrounds">
+        <Image src={chef} alt="Повар завершает подачу рыбы" widths={[800, 1200, 1536]} sizes="(max-aspect-ratio: 1/1) 145svh, 100vw"
+          quality={90} priority />
+      </div>
+      <div class="intro page-width">
+        <p class="kicker">Кафе в центре Минска</p>
+        <h1>Michel</h1>
+        <p class="lead">Открытая кухня и авторские коктейли.<br />Ланчи по будням с 12 до 16.</p>
+        <div class="cover-actions">
+          <a class="pill filled" href={menuUrl}>Смотреть меню</a>
+          <a class="underline" href="#contacts">Как добраться</a>
+        </div>
+      </div>
+      <div class="cover-base page-width">
+        <div class="facts">
+          <a href="#contacts"><Icon name="pin" />{cafe.address}</a>
+          <span><Icon name="clock" />Ежедневно {cafe.hours}</span>
+        </div>
+        <svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="seal-type" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
+          <text fill="currentColor"><textPath href="#seal-type" textLength="288">MICHEL CAFÉ ✦ MINSK ✦ MICHEL CAFÉ ✦ MINSK ✦ </textPath></text>
+          <g fill="none" stroke="currentColor" stroke-width="1.1">
+            <circle cx="60" cy="60" r="38"/>
+            {Array.from({ length: 8 }, (_, i) =>
+              <path d="M60 60 Q44 43 60 30 Q76 43 60 60Z" transform={`rotate(${i * 45} 60 60)`} />)}
+          </g>
+        </svg>
+      </div>
+    </section>
+    <section id="about" class="about page-width" aria-labelledby="breakfast-title">
+      <div class="pair">
+        <div class="wide-shot"><Image src={breakfast} alt="Сливочная полба с лососем и яйцом пашот" widths={[640, 960, breakfast.width]} quality={88} sizes="(max-width:800px) 85vw, 46vw" /></div>
+        <div class="small-shot"><Image src={pour} alt="Бариста готовит кофе" widths={[320, 560]} sizes="(max-width:800px) 36vw, 18vw" /></div>
+      </div>
+      <div class="about-text">
+        <p class="kicker">Завтраки с 9 утра</p>
+        <h2 id="breakfast-title">Сырники <em>или полба?</em></h2>
+        <p>У наших постоянных гостей ответ давно готов. Одни каждое утро заказывают сливочную полбу, другие приходят за сырниками.</p>
+        <p>Для авокадо-тоста мы берём «Кампань» — французский хлеб с воздушным мякишем и хрустящей корочкой. Его специально для Michel пекут в PAUL.</p>
+        <a class="underline" href={menuUrl + '#breakfast'}>Меню завтраков</a>
+      </div>
+    </section>
+    <EditionToast />
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="page-width section-heading">
+        <h2 id="menu-title">Меню <em>Michel</em></h2>
+        <a class="pill filled" href={menuUrl}>Все блюда</a>
+      </div>
+      <div class="strip dishes" role="group" aria-label="Блюда. Перетаскивайте мышью или листайте пальцем">
+        {selection.map(dish => (
+          <a href={menuUrl + '#dish-' + dish.id} draggable="false">
+            <DishPhoto item={dish} />
+            <h3>{dish.name}</h3>
+            <p>{dish.weight} г <i></i> {dish.price} BYN</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="gallery space" id="interior" aria-labelledby="room-title">
+      <div class="salon">
+        <Image src={hall} alt="Зал с кирпичными арками и открытой кухней" widths={[800, 1200, 1536]} sizes="100vw" />
+        <video muted playsinline loop preload="none" aria-hidden="true" data-wide={path('film/michel.mp4')} data-tall={path('film/vertical.mp4')}></video>
+        <h2 id="room-title">Интерьер</h2>
+      </div>
+      {gallery.map(photos => (
+        <div class="strip ribbon scenes" role="group" aria-label="Фотографии зала. Перетаскивайте мышью или листайте пальцем">
+          {photos.map(([src, alt]) => (
+            <a class="scene" href={src.src} aria-haspopup="dialog" draggable="false">
+              <Image src={src} alt={alt} widths={[480, 720, 960, src.width]} sizes={src.width > src.height ? '(max-width:800px) 90vw, 48vw' : '(max-width:800px) 48vw, 26vw'} quality={88} draggable="false" />
+            </a>
+          ))}
+        </div>
+      ))}
+      <div class="gallery-credit page-width">
+        <span>Фотографии и визуализации интерьера</span>
+        <a class="underline" href={links.yandex + 'gallery/'}>Фото гостей на Яндекс Картах</a>
+      </div>
+      <dialog class="lightbox" aria-label="Интерьер Michel">
+        <button class="dismiss" aria-label="Закрыть фото"><Icon name="close" /></button>
+        <div class="big-view" aria-live="polite"></div>
+      </dialog>
+    </section>
   </main>
-
-  <GuestFooter />
+  <EditionVisit />
 </Base>
+<script>
+  import '../scripts/edition';
+  import '../scripts/space';
+  import '../scripts/welcome';
+</script>
