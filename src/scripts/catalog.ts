@@ -200,6 +200,8 @@ if (enhanced) {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
   });
   viewer.addEventListener('close', () => {
+    // close is queued and can arrive after another dish has been opened.
+    if (viewer.open) return;
     imageBox.replaceChildren();
     viewer.style.removeProperty('transform');
   });

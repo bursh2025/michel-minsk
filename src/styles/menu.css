@@ -56,6 +56,8 @@
 .search-status { text-align: center; color: var(--gold); }
 .search-status:not(:empty) { padding-top: 24px; }
 .dish-catalog, .section-anchor, .catalog-item { scroll-margin-block-start: var(--tool-height); }
+/* Keep the search bar anchored even when the result set is empty. */
+.dish-catalog { min-height: calc(100lvh - 68px - var(--tool-height)); }
 .catalog-item .section-anchor, .text-group > .section-anchor { scroll-margin-block-start: calc(var(--tool-height) + 22px); }
 .dish-catalog, .catalog-item, .text-group { position: relative; }
 .section-anchor { position: absolute; top: 0; left: 0; }
@@ -68,7 +70,6 @@
 .catalog-item { min-width: 0; }
 .catalog-photo { display: flex; align-items: center; justify-content: center; height: min(21vw, 380px); }
 .catalog-photo .dish-photo { width: 100%; height: 100%; flex: none; pointer-events: none; }
-.catalog-photo [data-photo="18"] { width: 121%; }
 .catalog-photo img, .viewer-image img { width: 100%; height: 100%; object-fit: contain; }
 .photo-grid .catalog-item, .photo-grid .catalog-info { display: flex; flex-direction: column; text-align: center; }
 .photo-grid .catalog-info { flex: 1; padding-top: clamp(20px, 1.9vw, 36px); }
@@ -136,14 +137,15 @@ html:has(.viewer[open]) { overflow: hidden; overscroll-behavior: none; }
 }
 .viewer::backdrop { background: #0e0a07db; backdrop-filter: blur(5px); }
 .viewer-body {
-  display: grid; grid-template-columns: 1.07fr 1fr; gap: 5%; align-items: center; padding: 6%;
+  display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+  column-gap: 5%; align-items: center; padding: 6%;
   max-height: 92svh; overflow-y: auto; overscroll-behavior: contain;
 }
-.viewer-image { user-select: none; cursor: grab; display: flex; align-items: center; justify-content: center; height: min(38vw, 60svh, 510px); }
+.viewer-image { user-select: none; cursor: grab; min-width: 0; height: min(38vw, 60svh, 510px); }
 .viewer-image:active { cursor: grabbing; }
-.viewer-image .dish-photo { height: 100%; flex-shrink: 0; filter: drop-shadow(0 16px 14px #2a12082e); }
-.viewer-image .dish-photo[data-photo="18"] { width: 127%; }
+.viewer-image .dish-photo { width: 100%; height: 100%; filter: drop-shadow(0 12px 12px #2a12082e); }
 .viewer-image img { pointer-events: none; }
+.viewer-content { min-width: 0; overflow-wrap: anywhere; }
 .viewer-category.kicker { color: #825022; margin-bottom: 20px; }
 .viewer-content h2 { font-size: clamp(40px, 3.9vw, 62px); line-height: .97; letter-spacing: -.043em; text-wrap: balance; }
 .viewer-facts { margin-block: 24px; font-size: 20px; }
@@ -153,9 +155,9 @@ html:has(.viewer[open]) { overflow: hidden; overscroll-behavior: none; }
 .viewer .close { position: absolute; top: 14px; right: 14px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #eee2cecf; }
 .viewer .close:hover { background: #dfc7a6; }
 .viewer-links { display: none; }
-.viewer.text-only .viewer-body { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.viewer.text-only .viewer-body { display: block; text-align: center; }
 .viewer.text-only .viewer-image { display: none; }
-.viewer.text-only .viewer-content { max-width: 580px; }
+.viewer.text-only .viewer-content { max-width: 580px; margin-inline: auto; }
 .viewer.text-only :is(.viewer-facts,.viewer-category) { justify-content: center; }
 .viewer.text-only .viewer-category::before { display: none; }
 
@@ -185,7 +187,7 @@ html:has(.viewer[open]) { overflow: hidden; overscroll-behavior: none; }
   .catalog-photo { height: min(21vw, 32svh, 380px); }
   .catalog-photo :is([data-photo="18"],[data-photo="14"],[data-photo="16"],[data-photo="2"]) { max-width: 51svh; }
   .catalog-info h2 { font-size: clamp(26px, min(2.45vw, 4svh), 45px); }
-  .photo-grid .catalog-info { padding-top: min(2.5svh, 36px); }
+  .photo-grid .catalog-info { padding-top: clamp(18px, 2.5svh, 36px); }
   .photo-grid .catalog-facts { padding-top: min(1.7svh, 18px); }
 }
 @media (max-width: 1100px) {
@@ -213,9 +215,7 @@ html:has(.viewer[open]) { overflow: hidden; overscroll-behavior: none; }
   }
   .viewer-body { display: block; padding: 0 6vw 18px; overflow-x: hidden; }
   .viewer-image { height: min(85vw, 33dvh); margin-bottom: 18px; }
-  .viewer-image .dish-photo { width: 94vw; }
   .viewer-image:has([data-photo="18"]) { height: min(63vw, 27dvh); }
-  .viewer-image .dish-photo[data-photo="18"] { width: 115vw; }
   .viewer-content { max-width: 510px; margin: auto; }
   .viewer-category.kicker { margin-bottom: 13px; }
   .viewer-content h2 { font-size: clamp(30px, 8.5vw, 45px); line-height: 1; }

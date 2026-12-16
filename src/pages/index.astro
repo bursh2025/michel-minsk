@@ -85,6 +85,29 @@ const schema = {
   description="Кафе Michel на ул. Карла Маркса, 9 в Минске. Европейская кухня, завтраки и десерты. Ежедневно с 09:00 до 23:00. Бронь до 22:30 по телефону +375 44 726-11-11."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <script is:inline>
+    // Reserve the scroll scene before the first paint. Some in-app browsers resize
+    // the layout viewport as their toolbars hide, even when using svh units.
+    (() => {
+      const root = document.documentElement;
+      const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
+      const handheld = matchMedia('(pointer: coarse), (max-width: 850px)');
+      let width, height;
+      function measure() {
+        const mobile = handheld.matches;
+        if (!mobile || width !== innerWidth || Math.abs(height - innerHeight) > 160) {
+          width = innerWidth;
+          height = innerHeight;
+          if (mobile) root.style.setProperty('--page-vh', height / 100 + 'px');
+          else root.style.removeProperty('--page-vh');
+        }
+        root.classList.toggle('motion-home', motion.matches && height >= 560);
+      }
+      measure();
+      addEventListener('resize', measure, { passive: true });
+      motion.addEventListener('change', measure);
+    })();
+  </script>
   <EditionHeader />
   <main id="main">
     <section class="cover" id="home" aria-label="Кафе Michel">

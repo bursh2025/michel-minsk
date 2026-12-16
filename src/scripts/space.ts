@@ -77,6 +77,7 @@ for (const track of gallery.querySelectorAll<HTMLElement>('.scenes')) {
 popup.querySelector('.dismiss')!.addEventListener('click', () => popup.close());
 popup.addEventListener('click', e => { if (e.target === popup) popup.close(); });
 popup.addEventListener('close', () => {
+  if (popup.open) return;
   revision++;
   big.replaceChildren();
 });

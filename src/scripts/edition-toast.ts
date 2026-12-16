@@ -9,9 +9,17 @@ const light = part('.avocado-light');
 const ring = part('.avocado-ring');
 const title = part('.avocado-title');
 const labels = [...story.querySelectorAll<HTMLElement>('.avocado-labels li')];
-const motion = matchMedia('screen and (prefers-reduced-motion: no-preference) and (min-height: 560px)');
+const moving = () => document.documentElement.classList.contains('motion-home');
 const portrait = matchMedia('(max-width: 800px), (max-aspect-ratio: 1/1)');
-const toast = createToast(part('.toast-stack'), () => render(progress));
+// If a slow download completes mid-scene, ease into the current separation
+// from the intact photograph instead of teleporting the plate and its labels.
+let decodedAt = Infinity;
+let start = 0;
+const toast = createToast(part('.toast-stack'), () => {
+  start = progress > .5 ? 1 : 0;
+  decodedAt = progress > 0 && progress < 1 ? performance.now() : -Infinity;
+  if (nearby && moving() && !frame) frame = requestAnimationFrame(tick);
+});
 
 let progress = 0;
 let frame = 0;
@@ -24,11 +32,13 @@ let diameter = 0;
 let rows: number[] = [];
 
 function render(p: number) {
-  if (!motion.matches || !width || !height || !diameter) return;
+  if (!moving() || !width || !height || !diameter) return;
   const vertical = portrait.matches;
   // Slow the flight through its apex so the labels can be read on a single swipe.
-  const t = p < .36 ? .22 + p * (.26 / .36) : p < .64
-    ? .48 + (p - .36) * (.06 / .28) : .54 + (p - .64) * (.24 / .36);
+  const blend = ease(performance.now() - decodedAt, 0, 360);
+  const phase = start + (p - start) * blend;
+  const t = phase < .36 ? .22 + phase * (.26 / .36) : phase < .64
+    ? .48 + (phase - .36) * (.06 / .28) : .54 + (phase - .64) * (.24 / .36);
   const approach = ease(p, -.46, .06);
   const center = ease(p, -.05, .31) - ease(p, .69, 1.05);
   const leave = ease(p, .97, 1.39);
@@ -56,7 +66,7 @@ function render(p: number) {
 
   labels.forEach((label, i) => {
     const delay = .018 * i;
-    const appear = ease(p, .21 + delay, .34 + delay) - ease(p, .66 - delay, .79 - delay);
+    const appear = ease(phase, .21 + delay, .34 + delay) - ease(phase, .66 - delay, .79 - delay);
     label.style.opacity = String(appear);
     label.style.setProperty('--hidden-line', String(1 - appear));
     label.style.transform = `translateY(${(1 - appear) * 14}px)`;
@@ -66,7 +76,7 @@ function render(p: number) {
 // Smooth discrete mouse-wheel steps without intercepting scrolling, touch or anchor jumps.
 function tick(now: number) {
   frame = 0;
-  if (!nearby || !motion.matches || !travel) return;
+  if (!nearby || !moving() || !travel) return;
   const target = Math.max(-.46, Math.min(1.39, -story.getBoundingClientRect().top / travel));
   const delta = target - progress;
   if (Math.abs(delta) < .00025 || Math.abs(delta) > .62) {
@@ -76,13 +86,13 @@ function tick(now: number) {
     progress += delta * (1 - Math.exp(-ms / 66));
     frame = requestAnimationFrame(tick);
   }
+  if (!frame && Number.isFinite(decodedAt) && now - decodedAt < 360) frame = requestAnimationFrame(tick);
   lastTime = frame ? now : 0;
   render(progress);
 }
 
 function layout() {
-  story.classList.toggle('is-moving', motion.matches);
-  if (!motion.matches) {
+  if (!moving()) {
     toast.draw(0, 0, 1, 0, 0, []);
     for (const element of [plate, title, ...labels]) element.removeAttribute('style');
     return;
@@ -102,11 +112,10 @@ function layout() {
 new IntersectionObserver(([entry]) => {
   nearby = entry.isIntersecting;
   if (nearby) layout();
-}, { rootMargin: '100% 0px' }).observe(story);
+}, { rootMargin: '140% 0px' }).observe(story);
 window.addEventListener('scroll', () => {
-  if (nearby && motion.matches && !frame) frame = requestAnimationFrame(tick);
+  if (nearby && moving() && !frame) frame = requestAnimationFrame(tick);
 }, { passive: true });
 new ResizeObserver(layout).observe(scene);
-motion.addEventListener('change', layout);
 portrait.addEventListener('change', layout);
 layout();
