@@ -7,7 +7,7 @@ import { cafe, links, path } from '../site';
 import { dishById, menuPhoto } from '../menu';
 import EditionToast from '../components/EditionToast.astro';
 import EditionVisit from '../components/EditionVisit.astro';
-import chef from '../assets/space/finish.webp';
+import chef from '../assets/space/chef-salad.webp';
 import EditionHeader from '../components/EditionHeader.astro';
 import breakfast from '../assets/space/porridge.webp';
 import bouquet from '../assets/space/bouquet.webp';
@@ -112,8 +112,10 @@ const schema = {
   <main id="main">
     <section class="cover" id="home" aria-label="Кафе Michel">
       <div class="backgrounds">
-        <Image src={chef} alt="Повар завершает подачу рыбы" widths={[800, 1200, 1536]} sizes="(max-aspect-ratio: 1/1) 145svh, 100vw"
-          quality={90} priority />
+        <div class="hero-photo">
+          <Image src={chef} alt="Повар украшает зеленью салат с киноа, печёным перцем и авокадо" widths={[800, 1200, chef.width]} sizes="max(150svh, 100vw)"
+            quality={90} priority />
+        </div>
       </div>
       <div class="intro page-width">
         <p class="kicker">Кафе в центре Минска</p>

@@ -29,7 +29,7 @@ function paint() {
   pending = false;
   if (reduced.matches) return;
   const screen = cover.offsetHeight;
-  if (scrollY <= screen + 50) cover.style.setProperty('--scroll', String(Math.min(1, scrollY / screen)));
+  if (scrollY <= screen + 50) cover.style.setProperty('--scroll', String(Math.max(0, Math.min(1, scrollY / screen))));
   const position = pair.getBoundingClientRect();
   const drift = (innerHeight - position.top) / (innerHeight + position.height);
   if (drift >= 0 && drift <= 1) pair.style.setProperty('--drift', -9 * drift + '%');

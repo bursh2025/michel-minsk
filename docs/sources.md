@@ -49,6 +49,12 @@
 
 Файлы `pour.webp`, `finish.webp` и `waiter.webp` созданы в ImageGen по образцу `hall.webp` из проекта. Люди и ситуации вымышлены.
 
+### Обложка с салатом
+
+[Обложка](../src/assets/space/chef-salad.webp) создана во встроенном ImageGen в режиме редактирования. В [исходном кадре](../src/assets/space/finish.webp) заменили блюдо по [фото салата № 6 из меню Michel](../src/assets/menu/06.webp). Подача на обложке иллюстративная.
+
+> Precise food photo edit, landscape 3:2 hero image for Michel café. Image 1 is the edit target. Preserve its exact framing, position and size of the existing warm speckled ceramic plate and rim, chef's hands, steel tweezers, white jacket, warm amber kitchen lighting, dark negative space on the left, counter, bokeh and background. Only change the food on the plate and remove the steam. Completely remove the fish, its sauce and its accompaniments. Replace the food with the actual chilled quinoa salad shown in image 2, which is a food reference only. Recreate this salad accurately in the original plate at the original low camera angle: a generous shallow mound of ivory quinoa tossed with little pieces of roasted red pepper, scattered green peas, fresh chunky avocado cubes and a few bright cilantro leaves. The tip of the chef's tweezers is gently placing one small sprig of cilantro on the salad. Luminous, very natural crisp greens in the warm directional light, delicate highlights from olive oil, detailed realistic texture of individual quinoa grains and natural shadows. Retain the same focal plane and premium editorial photographic finish. No steam from the cold dish, no meat, seafood or fish of any kind, no extra objects, no text, no graphics.
+
 Для раскрытия серий ориентиром послужила анимация арки на [Don Bisho](https://donbisho.com/). В Michel переход реализован на CSS без сторонних библиотек.
 
 Остальные визуализации интерьера и фасада в `src/assets/space` созданы в ImageGen по общедоступным видам кафе в [галерее Яндекс Карт](https://yandex.by/maps/org/michel/115601659483/gallery/) и [Restaurant Guru](https://restaurantguru.ru/Michel-Minsk). Визуальные ориентиры — светлый фасад, маркизы, открытая кухня, общий стол, кирпичные арки и зеркала. Композиции, декор, освещение и обстановка реконструированы. Для проверки внешнего вида на странице есть ссылка на фотографии гостей.
